@@ -292,29 +292,6 @@ const achievements: Achievement[] = [
 		</div>
 	</section>
 
-	<section class="mt-14" aria-labelledby="projects-title">
-		<div class="flex items-baseline justify-between gap-4">
-			<h2 id="projects-title" class="text-xl font-bold tracking-tight">Projects</h2>
-			<a href={`${base}projects/`} class="link-bracket text-sm">all projects</a>
-		</div>
-		<div class="mt-5 grid gap-5 sm:grid-cols-2">
-			{
-				featuredProjects.map((project) => (
-					<ProjectTile
-						slug={project.id}
-						title={project.data.title}
-						description={project.data.summary ?? project.data.description}
-						repo={project.data.repo}
-						url={project.data.url}
-						award={project.data.award}
-						paperStatus={project.data.paperStatus}
-						year={tileYear(project)}
-					/>
-				))
-			}
-		</div>
-	</section>
-
 	<section class="mt-14" aria-labelledby="achievements-title">
 		<h2 id="achievements-title" class="text-xl font-bold tracking-tight">Selected achievements</h2>
 		<ul class="mt-5 grid gap-5 md:grid-cols-2">
@@ -340,5 +317,28 @@ const achievements: Achievement[] = [
 				))
 			}
 		</ul>
+	</section>
+
+	<section class="mt-14" aria-labelledby="projects-title">
+		<div class="flex items-baseline justify-between gap-4">
+			<h2 id="projects-title" class="text-xl font-bold tracking-tight">Projects</h2>
+			<a href={`${base}projects/`} class="link-bracket text-sm">all projects</a>
+		</div>
+		<div class="mt-5 grid gap-5 sm:grid-cols-2">
+			{
+				featuredProjects.map((project) => (
+					<ProjectTile
+						slug={project.id}
+						title={project.data.title}
+						description={project.data.summary ?? project.data.description}
+						repo={project.data.repo}
+						url={project.data.url}
+						award={project.data.award}
+						paperStatus={project.data.paperStatus}
+						year={tileYear(project)}
+					/>
+				))
+			}
+		</div>
 	</section>
 </BaseLayout>
