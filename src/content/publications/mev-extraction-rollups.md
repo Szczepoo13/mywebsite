@@ -1,8 +1,9 @@
 ---
-title: "📄 AI Agents for MEV Extraction on Rollups"
+title: "📄 Design and Evaluation of AI Agents for MEV Extraction on Rollups"
 authors: "Szczepan Gurgul, Krzysztof M. Gogol, Claudio J. Tessone"
-venue: "The Physical Society of Japan — accepted, pending JPS Conference Proceedings publication"
-date: 2026-01-01
+venue: "JPS Conference Proceedings, Vol. 47 (Blockchain Kaigi 2025, BCK25)"
+date: 2026-12-06
+url: "https://journals.jps.jp/doi/abs/10.7566/JPSCP.47.014003"
 description: "Co-authored with researchers at University of Zürich."
 highlights:
   - "Built a research MEV bot, running against live mainnet liquidity pools for EVM rollups."

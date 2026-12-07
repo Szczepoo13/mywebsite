@@ -4,8 +4,9 @@ description: "MEV platform for EVM rollups: live mainnet liquidity-pool scanner,
 date: 2026-04-01
 repo: "https://github.com/Szczepoo13/AI-Agents-for-MEV-on-Rollups"
 tags: ["typescript", "python", "ethers.js", "django", "ai agents orchestration", "docker"]
-researchPaper: "Design and Evaluation of AI Agents for MEV on Rollups"
-paperStatus: "accepted"
+researchPaper: "Design and Evaluation of AI Agents for MEV Extraction on Rollups"
+paperStatus: "published"
+researchPaperUrl: "https://journals.jps.jp/doi/abs/10.7566/JPSCP.47.014003"
 order: 1
 ---
 
