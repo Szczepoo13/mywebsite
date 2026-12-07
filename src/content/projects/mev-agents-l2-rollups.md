@@ -1,6 +1,7 @@
 ---
 title: "AI Agents for MEV Extraction on Rollups"
 description: "Automated trading system for Ethereum rollups, run by AI agents. MEV here means high-frequency arbitrage on a low-latency venue: real-time market data over WebSockets from live mainnet pools, a profitability and risk engine (closed-form AMM pricing plus Monte Carlo simulation of transaction ordering), and LLM agents that tune strategy parameters through a guarded policy API. Published in JPS Conference Proceedings; presented at BCK25, Mumbai."
+summary: "Automated trading system on Ethereum rollups, run by AI agents: MEV as high-frequency arbitrage on a low-latency venue, with real-time market data, Monte Carlo risk models and LLM agents tuning the strategy. Published in JPS Conference Proceedings."
 date: 2026-04-01
 repo: "https://github.com/Szczepoo13/AI-Agents-for-MEV-on-Rollups"
 tags: ["typescript", "python", "ethers.js", "django", "ai agents orchestration", "docker"]

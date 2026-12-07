@@ -9,8 +9,6 @@ interface Props {
 	repo?: string;
 	/** Live site or demo. */
 	url?: string;
-	/** Clamp the description to a few lines (homepage teaser). */
-	compact?: boolean;
 	/** Placing or prize, e.g. "1st place". */
 	award?: string;
 	/** Set when the project's research paper is published. */
@@ -20,7 +18,7 @@ interface Props {
 	headingLevel?: "h2" | "h3";
 }
 
-const { slug, title, description, tags = [], repo, url, compact = false, award, paperStatus, year, headingLevel = "h3" } = Astro.props;
+const { slug, title, description, tags = [], repo, url, award, paperStatus, year, headingLevel = "h3" } = Astro.props;
 const Heading = headingLevel;
 ---
 
@@ -36,7 +34,7 @@ const Heading = headingLevel;
 		</Heading>
 		{year && <span class="mt-0.5 flex-none text-xs text-muted tabular-nums">{year}</span>}
 	</div>
-	<p class:list={["mt-2 text-sm text-muted", compact && "line-clamp-5"]}>{description}</p>
+	<p class="mt-2 text-sm text-muted">{description}</p>
 	{
 		tags.length > 0 && (
 			<ul class="mt-3 flex flex-wrap gap-2" aria-label="Tags">

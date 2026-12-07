@@ -1,6 +1,7 @@
 ---
 title: "Scaling DeFi with ZK Rollups"
 description: "Load-tested a self-hosted ZK rollup like any distributed system and sustained 71 TPS of real DEX swaps, against ~15–23 on Ethereum L1: two zkSync chains joined by a cross-chain bridge, a forked Uniswap V2 exchange, and a parallel WebSocket load generator, with proof generation and finality measured. Published at IEEE ICDLT 2025."
+summary: "Load-tested a self-hosted ZK rollup like any distributed system: two chains joined by a bridge and a forked Uniswap exchange sustained 71 TPS of real swaps, against ~15–23 on Ethereum L1. Published at IEEE ICDLT 2025."
 date: 2024-11-01
 repo: "https://github.com/Szczepoo13/zkSync-TPS-Benchmark"
 tags: ["python","solidity","rust","zero-knowledge","docker","grafana"]

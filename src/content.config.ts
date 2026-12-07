@@ -24,6 +24,9 @@ const projects = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
+		// Shorter version for the homepage tiles, shown in full there (no
+		// truncation). Falls back to description.
+		summary: z.string().optional(),
 		date: z.coerce.date(),
 		repo: z.string().url().optional(),
 		url: z.string().url().optional(),

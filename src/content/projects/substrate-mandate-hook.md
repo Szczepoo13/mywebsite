@@ -1,6 +1,7 @@
 ---
 title: "Substrate Mandate Hook"
 description: "Risk-control layer for automated market making on Uniswap v4, refusing liquidity moves onto a manipulated price before they execute. Would have refused all 32 attack deposits of the 2024 Gamma exploit; live on Unichain Sepolia with 158 tests. The hook checks every move by a bot, market maker or AI agent against the issuer's rules. Graduation project from the Uniswap Hook Incubator (UHI11)."
+summary: "Risk-control layer for automated market making on Uniswap v4: refuses liquidity moves onto a manipulated price before they execute. Would have stopped all 32 attack deposits of the 2024 Gamma exploit; live on testnet with 158 tests."
 date: 2026-12-03
 repo: "https://github.com/Szczepoo13/Substrate"
 url: "https://substrate.sgurgul.dev/"

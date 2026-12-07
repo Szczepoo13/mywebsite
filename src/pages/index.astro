@@ -244,13 +244,12 @@ const achievements: Achievement[] = [
 					<ProjectTile
 						slug={project.id}
 						title={project.data.title}
-						description={project.data.description}
+						description={project.data.summary ?? project.data.description}
 						repo={project.data.repo}
 						url={project.data.url}
 						award={project.data.award}
 						paperStatus={project.data.paperStatus}
 						year={tileYear(project)}
-						compact
 					/>
 				))
 			}
