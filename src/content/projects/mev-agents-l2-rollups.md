@@ -1,6 +1,6 @@
 ---
 title: "AI Agents for MEV Extraction on Rollups"
-description: "MEV platform for EVM rollups: live mainnet liquidity-pool scanner, profitability/risk/price-impact benchmarks, and a multi-agent system (Eliza OS) orchestrating strategy execution and market analysis. Presented at BCK25, Mumbai."
+description: "Automated trading system for Ethereum rollups, run by AI agents. MEV here means high-frequency arbitrage on a low-latency venue: real-time market data over WebSockets from live mainnet pools, a profitability and risk engine (closed-form AMM pricing plus Monte Carlo simulation of transaction ordering), and LLM agents that tune strategy parameters through a guarded policy API. Published in JPS Conference Proceedings; presented at BCK25, Mumbai."
 date: 2026-04-01
 repo: "https://github.com/Szczepoo13/AI-Agents-for-MEV-on-Rollups"
 tags: ["typescript", "python", "ethers.js", "django", "ai agents orchestration", "docker"]
@@ -13,7 +13,9 @@ order: 1
 ## Overview
 
 A research system for studying Maximal Extractable Value (MEV) on L2 rollups (Base,
-Arbitrum, Optimism) and the practical role AI agents can play in running it: a live
+Arbitrum, Optimism), the profit available from how transactions are ordered, which in practice
+means latency-sensitive, high-frequency arbitrage on venues with sub-second blocks, and the
+practical role AI agents can play in running it: a live
 mainnet liquidity-pool scanner, a deterministic + stochastic profitability engine for
 three MEV strategies, and a swarm of two ElizaOS agents that tune the engine's
 parameters through an authenticated policy API instead of touching execution logic

@@ -1,6 +1,6 @@
 ---
 title: "Ethereum Event Indexer"
-description: "A blockchain event indexing system split into an indexer service (consumes on-chain logs into Postgres) and a REST API service that exposes the indexed data with pagination and filtering."
+description: "Fault-tolerant data pipeline that mirrors Ethereum events into Postgres and serves them over a REST API: an ingestion service that checkpoints progress, resumes after crashes, writes idempotently and waits out chain reorganisations, plus a query service with pagination and filtering."
 date: 2024-01-01
 repo: "https://github.com/Szczepoo13/Ethereum-Event-Indexer"
 tags: ["typescript", "postgresql", "ethers.js", "docker"]

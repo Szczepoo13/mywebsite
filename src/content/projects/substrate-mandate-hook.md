@@ -1,6 +1,6 @@
 ---
 title: "Substrate Mandate Hook"
-description: "Uniswap v4 hook that checks every LP rebalance against the token issuer's rules and refuses a move onto a pushed price before it executes. Live on Unichain Sepolia with Reactive Network and Chainlink. My graduation project from the Uniswap Hook Incubator (UHI11)."
+description: "Risk-control layer for automated market making on Uniswap v4, refusing liquidity moves onto a manipulated price before they execute. Would have refused all 32 attack deposits of the 2024 Gamma exploit; live on Unichain Sepolia with 158 tests. The hook checks every move by a bot, market maker or AI agent against the issuer's rules. Graduation project from the Uniswap Hook Incubator (UHI11)."
 date: 2026-12-03
 repo: "https://github.com/Szczepoo13/Substrate"
 url: "https://substrate.sgurgul.dev/"

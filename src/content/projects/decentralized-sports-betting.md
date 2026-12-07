@@ -1,6 +1,6 @@
 ---
 title: "Decentralized Sports Betting Platform"
-description: "dApp with a Node.js backend for API handling and database management. Integrated Chainlink Oracles for real-time odds and outcomes, with end-to-end flow testing. Won the BCOLN Challenge Award for Best Distributed dApp, 2024."
+description: "1st place at the BCOLN Challenge 2024 (Best Distributed dApp): sports bets settled by smart contracts, with odds and results delivered by a Chainlink oracle instead of a central bookmaker. Node.js backend with Postgres, Svelte frontend, end-to-end tests."
 date: 2024-06-01
 repo: "https://github.com/Szczepoo13/Decentralized-Sports-Betting"
 competition: "BCOLN Challenge Hackathon 2024"

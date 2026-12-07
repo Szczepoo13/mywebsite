@@ -457,6 +457,22 @@ p {
 	}
 }
 
+/* Homepage intro: proof points with small square markers. */
+.proof-list li {
+	position: relative;
+	padding-left: 18px;
+}
+
+.proof-list li::before {
+	content: "";
+	position: absolute;
+	top: 0.5em;
+	left: 0;
+	width: 8px;
+	height: 8px;
+	background-color: var(--color-ink);
+}
+
 /* Placing / prize next to a project title. */
 .award-chip {
 	display: inline-block;
