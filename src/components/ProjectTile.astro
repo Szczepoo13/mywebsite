@@ -7,6 +7,8 @@ interface Props {
 	description: string;
 	tags?: string[];
 	repo?: string;
+	/** Live site or demo. */
+	url?: string;
 	/** Clamp the description to a few lines (homepage teaser). */
 	compact?: boolean;
 	/** Placing or prize, e.g. "1st place". */
@@ -16,7 +18,7 @@ interface Props {
 	headingLevel?: "h2" | "h3";
 }
 
-const { slug, title, description, tags = [], repo, compact = false, award, paperStatus, headingLevel = "h3" } = Astro.props;
+const { slug, title, description, tags = [], repo, url, compact = false, award, paperStatus, headingLevel = "h3" } = Astro.props;
 const Heading = headingLevel;
 ---
 
@@ -56,6 +58,18 @@ const Heading = headingLevel;
 					rel="noreferrer"
 				>
 					Repo
+				</a>
+			)
+		}
+		{
+			url && (
+				<a
+					href={url}
+					class="tile-above btn-blue btn-3d px-3 py-1 font-semibold"
+					target="_blank"
+					rel="noreferrer"
+				>
+					Live
 				</a>
 			)
 		}

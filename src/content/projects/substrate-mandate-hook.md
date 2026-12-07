@@ -1,32 +1,42 @@
 ---
 title: "Substrate Mandate Hook"
-description: "Uniswap v4 hook that checks every LP rebalance against a mandate set by the token project, and blocks moves that break it or happen at a manipulated price, before they execute. Work in progress in the Uniswap Hook Incubator (UHI11)."
-date: 2026-11-01
-competition: "Uniswap Hook Incubator (UHI11), Atrium Academy × Uniswap Foundation"
-status: "in-development"
-tags: ["solidity", "foundry", "uniswap v4", "hooks", "typescript"]
+description: "Uniswap v4 hook that checks every LP rebalance against the token issuer's rules and refuses a move onto a pushed price before it executes. Live on Unichain Sepolia with Reactive Network and Chainlink. My graduation project from the Uniswap Hook Incubator (UHI11)."
+date: 2026-12-03
+repo: "https://github.com/Szczepoo13/Substrate"
+url: "https://substrate.sgurgul.dev/"
+competition: "Uniswap Hook Incubator, cohort 11 (UHI11), Atrium Academy × Uniswap Foundation"
+award: "UHI11 graduate"
+tags: ["solidity", "foundry", "uniswap v4", "reactive network", "chainlink", "typescript", "claude agents"]
 order: 1
 ---
 
 ## Overview
 
-On-chain guardrails for rebalancing liquidity positions on Uniswap v4. A token project hands its
-tokens to a market maker, a bot or an AI agent to manage liquidity in a Uniswap pool, and today it
-simply has to trust them. Substrate is a hook that sits in front of that pool: every rebalance is
-checked against rules the project set (the mandate), and bad moves are rejected before they
-execute.
+![Substrate: a mandate for every rebalance on a Uniswap v4 pool. A hook that refuses a liquidity move onto a pushed price before it executes; swaps are never blocked and the owner can always exit](substrate-banner.png)
 
-Part of UHI11, the Uniswap Hook Incubator by Atrium Academy and the Uniswap Foundation, in the
-Active Management & Curation track. **Work in progress**: the repository will be published once
-the first version is ready.
+A yield stablecoin, a liquid staking token or a tokenized fund often hands its DEX liquidity to a
+market maker, a bot or an AI agent. Today the pool accepts any rebalance that operator makes, even
+onto a price an attacker pushed one block earlier. Substrate is a Uniswap v4 hook that checks every
+liquidity move against the issuer's rules (the **mandate**) and refuses the bad ones before they
+execute. Swaps are never blocked, and the owner can always withdraw.
+
+My graduation project from the Uniswap Hook Incubator, cohort 11 (UHI11), run by Atrium Academy
+and the Uniswap Foundation, in the Active Management & Curation track. Code written between
+10 November and 2 December 2026.
+
+**Try it, no install:** the [dashboard and playground](https://substrate.sgurgul.dev/?view=play)
+runs the real compiled contracts in your browser. Code and docs:
+[github.com/Szczepoo13/Substrate](https://github.com/Szczepoo13/Substrate).
 
 ## Problem
 
-- With concentrated liquidity, a position only earns while the price stays inside its range, so
-  someone has to keep rebalancing it: market makers, ALMs, bots and, increasingly, AI agents.
-- The pool has no say in this. A buggy range, a rebalance at a price pushed by a flash loan or a
-  sandwich, or an AI agent acting on a fake headline all go through.
-- The token project gets KPI reports from its market maker that it can't verify.
+- In concentrated liquidity someone has to keep rebalancing LP ranges: market makers, ALMs
+  (Arrakis, Gamma, Steer), bots and, more and more, AI agents.
+- The pool accepts every rebalance they make: a buggy range, a move onto a price an attacker just
+  pushed, or an AI agent acting on a fake headline.
+- "Push the price, then let the vault act" is how managed liquidity keeps getting drained: Gamma's
+  vaults lost $3.4M to 6.2M in January 2024 when deposits added liquidity at a flash-loan-pushed
+  price.
 
 ## How it works
 
@@ -34,25 +44,46 @@ The curator / allocator model from Morpho, applied to Uniswap v4 liquidity:
 
 | Role | Who | What it does |
 |---|---|---|
-| Curator | token project or DAO | Creates the pool with the hook, writes the mandate, approves allocators |
-| Allocator | market maker, bot, AI agent | Proposes rebalances (new tick ranges) |
-| Hook | this contract | Checks every add and remove of liquidity against the mandate, then lets it through or reverts |
-| Owner | whoever owns the tokens | Deposits and withdraws; the only one who can take tokens out, at any time |
+| Curator | token issuer or DAO | Creates the pool with a mandate, approves vaults (revocable) |
+| Allocator | market maker, bot, AI agent | Proposes rebalances, can never withdraw |
+| Owner | holder of the inventory | Deposits, withdraws (always works), migrates capital to a better allocator |
+| Hook | `SubstrateMandateHook` | Keeps a price memory and checks every add and remove against the mandate |
 
 The algorithm decides what to do; the hook decides whether it's allowed.
 
-- **Mandate:** a band around the token's fair value (NAV), limits on how far the price may drift
-  from the hook's own price memory, a cap on the active position size, and a cooldown.
-- **Price memory:** on every swap the hook updates its own EMA and last-block price, so a rebalance
-  right after someone pushed the price gets blocked. Swaps themselves are never blocked.
-- **Shadow pool:** a twin pool runs the same moves without enforcement, so the difference shows in
-  dollars how much the hook prevented. Every allocator's results can be recomputed from on-chain
-  events.
-- **Invariants:** Foundry fuzzing checks that only the owner can withdraw, withdrawals always work,
-  swaps are never blocked, and every accepted rebalance respects the mandate.
+- **Price memory.** On the first swap of each block the hook records the previous close and a
+  10-minute time-weighted average. v4 has no built-in oracle, and only a hook sees every swap, so
+  a price pushed one block ago doesn't match the memory yet.
+- **The mandate.** Price inside a band around fair value (NAV), last close within 5 bps of the
+  memory, a calm price inside the block, a range that covers price, memory and NAV, plus size,
+  cooldown and cap limits.
+- **Refused, with a receipt.** A refused move leaves an on-chain record with the reason and the
+  values the hook saw. An unprotected twin pool runs the same moves, so what the hook saves is
+  measured in real balances.
+- **Fair value from anywhere.** An ERC-4626 vault's own rate, the same rate relayed cross-chain by
+  Reactive Network in about 3 seconds, or a Chainlink Data Feed.
 
-## Status
+## Results
 
-Work in progress. Right now: the hook and its price memory, the vault and factory, and invariant
-tests. Next: a testnet deployment on Unichain Sepolia with Reactive Network automation, and a
-recorded demo.
+- **Refused on chain, live.** On Unichain Sepolia the price was pushed as an attacker would, and
+  seconds later a real Claude agent proposed a range anyway. The hook refused it; the unprotected
+  twin pool executed the same move.
+- **A real exploit replayed.** All 32 deposits the Gamma attacker made on 4 January 2024 would have
+  been refused.
+- **What a push takes.** Without the hook, one 11% push takes $310,343 from a $100M vault. With it,
+  the move is refused and the attacker loses money.
+- **What it costs honest managers.** None of 292 real moves by the 8 most active managers of
+  Uniswap's wstETH/WETH pool over 30 days would have been held back.
+- **Tests.** 158 Foundry tests (unit, mainnet forks, 7 invariants), 91/91 planted bugs caught by
+  mutation testing, 80 TypeScript tests, and 18 guarantees each checked by a named test in CI.
+
+## Stack
+
+| Layer | Tools |
+|---|---|
+| Contracts | Solidity 0.8.26, Foundry, Uniswap v4 (canonical PoolManager, v4-core / v4-periphery), OpenZeppelin `BaseHook` |
+| Cross-chain | Reactive Network: NAV from Ethereum to Unichain, vaults re-centred with no keeper |
+| Chains | Unichain Sepolia, Ethereum Sepolia, Reactive Lasna |
+| Off-chain | TypeScript and viem: KPIs, "$ blocked", a replay engine for real pool history |
+| AI | Claude as an allocator, and an MCP server any agent can use to ask the pool before signing |
+| Dashboard | React, Vite, Tailwind; the compiled contracts run in the browser (`@ethereumjs/evm`) |

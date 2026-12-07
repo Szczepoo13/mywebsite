@@ -148,6 +148,16 @@ const kindLabel = { paper: "Research paper", competition: undefined, personal: u
 										Repo
 									</a>
 								)}
+								{project.data.url && (
+									<a
+										href={project.data.url}
+										class="btn-ghost btn-3d px-4 py-2 font-semibold"
+										target="_blank"
+										rel="noreferrer"
+									>
+										Live
+									</a>
+								)}
 							</div>
 						</article>
 					);
