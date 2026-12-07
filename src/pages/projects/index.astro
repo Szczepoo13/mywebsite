@@ -87,7 +87,7 @@ const kindLabel = { paper: "Research paper", competition: undefined, personal: u
 										<span class="explorer-row-title">{project.data.title}</span>
 										<span class="explorer-row-year">
 											{project.data.award && <span class="award-chip mr-2">{project.data.award}</span>}
-											{project.data.status === "in-development" ? "in progress" : project.data.date.getFullYear()}
+											{project.data.date.getFullYear()}
 										</span>
 										<span class="explorer-row-desc">{project.data.description}</span>
 									</a>
@@ -115,9 +115,6 @@ const kindLabel = { paper: "Research paper", competition: undefined, personal: u
 							<h2 class="mt-2 text-xl font-bold tracking-tight">
 								{project.data.title}
 								{project.data.award && <span class="award-chip ml-2 align-middle">{project.data.award}</span>}
-								{project.data.status === "in-development" && (
-									<span class="status-chip ml-2 align-middle">Work in progress</span>
-								)}
 							</h2>
 							<p class="mt-3 text-sm text-muted">{project.data.description}</p>
 							{image && (

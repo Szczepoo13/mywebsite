@@ -13,8 +13,8 @@ interface Props {
 	compact?: boolean;
 	/** Placing or prize, e.g. "1st place". */
 	award?: string;
-	/** Research paper status: "published" or "accepted". */
-	paperStatus?: "published" | "accepted";
+	/** Set when the project's research paper is published. */
+	paperStatus?: "published";
 	headingLevel?: "h2" | "h3";
 }
 
@@ -31,7 +31,7 @@ const Heading = headingLevel;
 		{award && <span class="award-chip ml-1.5 align-middle">{award}</span>}
 		{paperStatus && (
 			<span class="paper-chip ml-1.5 align-middle">
-				{paperStatus === "published" ? "Published paper" : "Accepted paper"}
+				Published paper
 			</span>
 		)}
 	</Heading>

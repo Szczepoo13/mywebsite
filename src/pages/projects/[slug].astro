@@ -32,9 +32,6 @@ const next = index < ordered.length - 1 ? ordered[index + 1] : undefined;
 		<h1 class="mt-2 text-2xl font-bold tracking-tight">
 			{project.data.title}
 			{project.data.award && <span class="award-chip ml-2 align-middle">{project.data.award}</span>}
-			{project.data.status === "in-development" && (
-				<span class="status-chip ml-2 align-middle">Work in progress</span>
-			)}
 		</h1>
 		<p class="mt-3 max-w-[70ch] text-sm text-muted">{project.data.description}</p>
 		{
