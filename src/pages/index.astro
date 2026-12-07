@@ -233,56 +233,6 @@ const achievements: Achievement[] = [
 		</ol>
 	</section>
 
-	<section class="mt-14" aria-labelledby="projects-title">
-		<div class="flex items-baseline justify-between gap-4">
-			<h2 id="projects-title" class="text-xl font-bold tracking-tight">Projects</h2>
-			<a href={`${base}projects/`} class="link-bracket text-sm">all projects</a>
-		</div>
-		<div class="mt-5 grid gap-5 sm:grid-cols-2">
-			{
-				featuredProjects.map((project) => (
-					<ProjectTile
-						slug={project.id}
-						title={project.data.title}
-						description={project.data.summary ?? project.data.description}
-						repo={project.data.repo}
-						url={project.data.url}
-						award={project.data.award}
-						paperStatus={project.data.paperStatus}
-						year={tileYear(project)}
-					/>
-				))
-			}
-		</div>
-	</section>
-
-	<section class="mt-14" aria-labelledby="achievements-title">
-		<h2 id="achievements-title" class="text-xl font-bold tracking-tight">Selected achievements</h2>
-		<ul class="mt-5 grid gap-5 md:grid-cols-2">
-			{
-				achievements.map((achievement) => (
-					<li class="card-3d flex gap-4 bg-surface px-5 py-4">
-						<span
-							class="grid h-10 w-10 flex-none place-items-center border-2 border-ink bg-surface-alt text-lg"
-							aria-hidden="true"
-						>
-							{achievement.icon}
-						</span>
-						<div class="min-w-0">
-							<h3 class="text-base font-bold tracking-tight">{achievement.title}</h3>
-							<p class="mt-2 text-sm text-muted">{achievement.description}</p>
-							{achievement.link && (
-								<a href={achievement.link.href} class="link-bracket mt-2 text-sm">
-									{achievement.link.label}
-								</a>
-							)}
-						</div>
-					</li>
-				))
-			}
-		</ul>
-	</section>
-
 	<section class="mt-14" aria-labelledby="publications-title">
 		<h2 id="publications-title" class="text-xl font-bold tracking-tight">Publications</h2>
 		<div class="mt-5 grid items-start gap-5 md:grid-cols-2">
@@ -340,5 +290,55 @@ const achievements: Achievement[] = [
 				))
 			}
 		</div>
+	</section>
+
+	<section class="mt-14" aria-labelledby="projects-title">
+		<div class="flex items-baseline justify-between gap-4">
+			<h2 id="projects-title" class="text-xl font-bold tracking-tight">Projects</h2>
+			<a href={`${base}projects/`} class="link-bracket text-sm">all projects</a>
+		</div>
+		<div class="mt-5 grid gap-5 sm:grid-cols-2">
+			{
+				featuredProjects.map((project) => (
+					<ProjectTile
+						slug={project.id}
+						title={project.data.title}
+						description={project.data.summary ?? project.data.description}
+						repo={project.data.repo}
+						url={project.data.url}
+						award={project.data.award}
+						paperStatus={project.data.paperStatus}
+						year={tileYear(project)}
+					/>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="mt-14" aria-labelledby="achievements-title">
+		<h2 id="achievements-title" class="text-xl font-bold tracking-tight">Selected achievements</h2>
+		<ul class="mt-5 grid gap-5 md:grid-cols-2">
+			{
+				achievements.map((achievement) => (
+					<li class="card-3d flex gap-4 bg-surface px-5 py-4">
+						<span
+							class="grid h-10 w-10 flex-none place-items-center border-2 border-ink bg-surface-alt text-lg"
+							aria-hidden="true"
+						>
+							{achievement.icon}
+						</span>
+						<div class="min-w-0">
+							<h3 class="text-base font-bold tracking-tight">{achievement.title}</h3>
+							<p class="mt-2 text-sm text-muted">{achievement.description}</p>
+							{achievement.link && (
+								<a href={achievement.link.href} class="link-bracket mt-2 text-sm">
+									{achievement.link.label}
+								</a>
+							)}
+						</div>
+					</li>
+				))
+			}
+		</ul>
 	</section>
 </BaseLayout>
