@@ -12,13 +12,23 @@ const publications = (await getCollection("publications")).sort(
 );
 
 // Flagship picks for the homepage teaser — full catalog lives on /projects/.
+// Published papers first (newest first), then the rest.
 const allProjects = await getCollection("projects");
 const featuredProjectSlugs = [
-	"substrate-mandate-hook",
 	"mev-agents-l2-rollups",
 	"shared-liquidity-zk-rollups",
+	"substrate-mandate-hook",
 	"decentralized-sports-betting",
 ];
+
+// A project tied to a published paper shows the paper's year, not the
+// year the project was started.
+const tileYear = (project: (typeof allProjects)[number]) => {
+	const paper = publications.find(
+		(publication) => publication.data.url && publication.data.url === project.data.researchPaperUrl,
+	);
+	return (paper?.data.date ?? project.data.date).getFullYear();
+};
 const featuredProjects = featuredProjectSlugs
 	.map((slug) => allProjects.find((project) => project.id === slug))
 	.filter((project) => project != null);
@@ -89,7 +99,6 @@ const achievements: Achievement[] = [
 		title: "2 Peer-Reviewed Research Papers",
 		description:
 			"Two peer-reviewed research papers, presented at international conferences in Zürich (BCK24) and Mumbai (BCK25). Both published: AI agents for MEV extraction in JPS Conference Proceedings, and scaling DeFi with ZK rollups at IEEE ICDLT.",
-		link: { href: "#publications-title", label: "see the papers" },
 	},
 	{
 		icon: "🦄",
@@ -223,6 +232,7 @@ const achievements: Achievement[] = [
 						url={project.data.url}
 						award={project.data.award}
 						paperStatus={project.data.paperStatus}
+						year={tileYear(project)}
 						compact
 					/>
 				))

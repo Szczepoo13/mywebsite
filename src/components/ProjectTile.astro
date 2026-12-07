@@ -15,10 +15,12 @@ interface Props {
 	award?: string;
 	/** Set when the project's research paper is published. */
 	paperStatus?: "published";
+	/** Shown in the top-right corner. */
+	year?: number;
 	headingLevel?: "h2" | "h3";
 }
 
-const { slug, title, description, tags = [], repo, url, compact = false, award, paperStatus, headingLevel = "h3" } = Astro.props;
+const { slug, title, description, tags = [], repo, url, compact = false, award, paperStatus, year, headingLevel = "h3" } = Astro.props;
 const Heading = headingLevel;
 ---
 
@@ -26,15 +28,14 @@ const Heading = headingLevel;
 	class="tile card-3d card-link flex h-full flex-col bg-surface px-5 py-4"
 	data-project={slug}
 >
-	<Heading class="text-base font-bold tracking-tight">
-		<a href={`${import.meta.env.BASE_URL}projects/${slug}/`} class="tile-link">{title}</a>
-		{award && <span class="award-chip ml-1.5 align-middle">{award}</span>}
-		{paperStatus && (
-			<span class="paper-chip ml-1.5 align-middle">
-				Published paper
-			</span>
-		)}
-	</Heading>
+	<div class="flex items-start justify-between gap-4">
+		<Heading class="text-base font-bold tracking-tight">
+			<a href={`${import.meta.env.BASE_URL}projects/${slug}/`} class="tile-link">{title}</a>
+			{award && <span class="award-chip ml-1.5 align-middle">{award}</span>}
+			{paperStatus && <span class="paper-chip ml-1.5 align-middle">Published paper</span>}
+		</Heading>
+		{year && <span class="mt-0.5 flex-none text-xs text-muted tabular-nums">{year}</span>}
+	</div>
 	<p class:list={["mt-2 text-sm text-muted", compact && "line-clamp-4"]}>{description}</p>
 	{
 		tags.length > 0 && (
