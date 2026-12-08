@@ -43,7 +43,7 @@ a:visited { color: var(--visited); }
 /* ---------- Window chrome ---------- */
 .app { display: flex; flex-direction: column; min-height: calc(100dvh - 56px); max-width: 1240px; margin: 0 auto; padding: 4px; background: var(--face); box-shadow: var(--raised); }
 .app > .client { flex: 1; }
-.title { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 3px 0 4px; color: #fff; font: bold 12px/1 var(--ui);
+.title { display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 3px 0 4px; color: #fff; font: bold 12px/18px var(--ui);
 	background: linear-gradient(90deg, var(--title-a), var(--desk) 62%, var(--title-b)); }
 .title img, .title > svg { width: 16px; height: 16px; flex: none; }
 .title .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
