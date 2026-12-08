@@ -1,16 +1,18 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Panel from "../../components/Panel.astro";
 ---
 
-<BaseLayout title="Thanks - Szczepan Gurgul">
-	<div class="card mt-6 px-6 py-8 text-center">
-		<h1 class="text-xl font-bold tracking-tight">Thanks for reaching out</h1>
-		<p class="mt-2 text-sm text-muted">Your message has been sent. I'll get back to you soon.</p>
-		<a
-			href={`${import.meta.env.BASE_URL}`}
-			class="btn-blue btn-3d mt-6 inline-block px-4 py-2 text-sm font-semibold"
-		>
-			Back to home
-		</a>
+<BaseLayout title="Message sent" path="/contact/thanks/" current="Contact" up="/contact/">
+	<div class="client wide" id="client">
+		<main class="content">
+			<Panel id="sent" title="Message sent" icon="i-mail" active>
+				<div class="msgbox" style="max-width:none">
+					<svg aria-hidden="true"><use href="#i-info"></use></svg>
+					<p>Thanks for reaching out. Your message has been sent and I'll get back to you soon.</p>
+				</div>
+				<div class="btns" style="justify-content:center;padding-bottom:8px"><a class="btn default" href="/">Back to Home</a></div>
+			</Panel>
+		</main>
 	</div>
 </BaseLayout>

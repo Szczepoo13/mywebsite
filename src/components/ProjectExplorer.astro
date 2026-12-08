@@ -1,0 +1,178 @@
+---
+// Projects as an Explorer list view with a Web View preview. Hover or focus a row to preview it,
+// click to open. With `tree`, a folder tree on the left filters the list (projects page).
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { paperSiteName } from "../lib/paper";
+import {
+	getProjectGroups,
+	getProjectSections,
+	getPublications,
+	projectContext,
+	projectYear,
+	type Project,
+} from "../lib/projects";
+
+interface Props {
+	tree?: boolean;
+}
+
+const { tree = false } = Astro.props;
+const sections = await getProjectSections();
+const groups = await getProjectGroups();
+const publications = await getPublications();
+const paperGroups = groups.filter((g) => g.kind === "paper");
+const all = sections.flatMap((s) => s.projects);
+
+// The first image in each write-up doubles as the preview picture.
+const images = import.meta.glob<{ default: ImageMetadata }>("../content/projects/*.{png,jpg,jpeg,webp}", { eager: true });
+const previewSrc = async (p: Project) => {
+	const match = p.body?.match(/!\[[^\]]*\]\((?:\.\/)?([^)\s]+)\)/);
+	const mod = match && images[`../content/projects/${match[1]}`];
+	if (!mod) return null;
+	const img = await getImage({ src: mod.default, width: 720, format: "webp" });
+	return img.src;
+};
+
+const paperIndex = (p: Project) => paperGroups.findIndex((g) => g.title === p.data.researchPaper);
+const data: Record<string, unknown> = {};
+for (const p of all) {
+	const links: [string, string][] = [["Open", `/projects/${p.id}/`]];
+	if (p.data.repo) links.push(["Repo", p.data.repo]);
+	if (p.data.url) links.push(["Live", p.data.url]);
+	if (p.data.researchPaperUrl) links.push([paperSiteName(p.data.researchPaperUrl), p.data.researchPaperUrl]);
+	data[p.id] = {
+		title: p.data.title,
+		meta: `${projectContext(p)} · ${projectYear(p, publications)}`,
+		img: await previewSrc(p),
+		text: p.data.summary ?? p.data.description,
+		links,
+	};
+}
+const first = all[0];
+const firstData = data[first.id] as { title: string; meta: string; img: string | null; text: string; links: [string, string][] };
+
+const head = (html: string) => html;
+const allHead = `<b>All projects</b><span>${all.length} items</span>`;
+---
+
+<div class:list={[tree ? "three" : "explorer"]}>
+	{
+		tree && (
+			<nav class="tree" aria-label="Folders">
+				<ul>
+					<li>
+						<button data-folder="all" aria-current="true" data-head={allHead}>
+							<svg aria-hidden="true"><use href="#i-folder" /></svg>
+							<span>All projects</span>
+						</button>
+						<ul>
+							<li>
+								<button data-folder="research" data-head="<b>Peer-reviewed research</b><span>Projects behind my two published papers</span>">
+									<svg aria-hidden="true"><use href="#i-folder" /></svg>
+									<span>Peer-reviewed research</span>
+								</button>
+								<ul>
+									{paperGroups.map((g, i) => {
+										const pub = publications.find((p) => p.data.url && p.data.url === g.url);
+										const h =
+											`<b>${g.title}</b>` +
+											(pub ? `<span>${pub.data.venue}, ${pub.data.date.getFullYear()}</span>` : "") +
+											(g.url ? `<a href="${g.url}" target="_blank" rel="noreferrer">Read on ${paperSiteName(g.url)}</a>` : "");
+										return (
+											<li>
+												<button data-folder={`paper-${i}`} data-head={head(h)}>
+													<svg aria-hidden="true"><use href="#i-doc" /></svg>
+													<span>{g.title}</span>
+												</button>
+											</li>
+										);
+									})}
+								</ul>
+							</li>
+							<li>
+								<button data-folder="comp" data-head="<b>Hackathons &amp; competitions</b><span>Incubators and hackathons</span>">
+									<svg aria-hidden="true"><use href="#i-folder" /></svg>
+									<span>Hackathons &amp; competitions</span>
+								</button>
+							</li>
+							<li>
+								<button data-folder="personal" data-head="<b>Personal projects</b>">
+									<svg aria-hidden="true"><use href="#i-folder" /></svg>
+									<span>Personal projects</span>
+								</button>
+							</li>
+						</ul>
+					</li>
+				</ul>
+			</nav>
+		)
+	}
+	<div>
+		{tree && <div class="folderhead" id="folderhead" set:html={allHead} />}
+		<div class="lv">
+			<table>
+				<thead><tr><th>Name</th><th class="hide-sm">Kind</th><th>Year</th></tr></thead>
+				<tbody>
+					{
+						sections.map((s) => (
+							<>
+								<tr class="group" data-groups={s.id}>
+									<td colspan="3"><span>{s.title}</span></td>
+								</tr>
+								{s.projects.map((p) => (
+									<tr
+										class="row"
+										data-p={p.id}
+										data-groups={`${s.id}${p.data.researchPaper ? ` paper-${paperIndex(p)}` : ""}`}
+										data-selected={p.id === first.id ? "" : undefined}
+									>
+										<td>
+											<a class="name" href={`/projects/${p.id}/`}>
+												<svg class="ico" aria-hidden="true"><use href="#i-folder" /></svg>
+												{p.data.title}
+											</a>
+										</td>
+										<td class="hide-sm">
+											{p.data.paperStatus === "published" ? (
+												<span class="chip">Published paper</span>
+											) : p.data.award ? (
+												<span class="chip gold">{p.data.award}</span>
+											) : (
+												<span class="sub">{p.data.kind}</span>
+											)}
+										</td>
+										<td>{projectYear(p, publications)}</td>
+									</tr>
+								))}
+							</>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<div class="preview">
+		<div class="pv" id="pv">
+			<h3>{firstData.title}</h3>
+			<p class="meta">{firstData.meta}</p>
+			{firstData.img && <div class="shot"><img src={firstData.img} alt="" /></div>}
+			<p>{firstData.text}</p>
+			<div class="btns">
+				{
+					firstData.links.map(([label, href], i) => (
+						<a
+							class:list={["btn", i === 0 && "default"]}
+							href={href}
+							target={href.startsWith("http") ? "_blank" : undefined}
+							rel={href.startsWith("http") ? "noreferrer" : undefined}
+						>
+							{label}
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</div>
+</div>
+<script type="application/json" id="pv-data" set:html={JSON.stringify(data)} />

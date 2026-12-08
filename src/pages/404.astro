@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Page not found" path="/404" up="/">
+	<div class="client wide" id="client">
+		<main class="content" style="background:#fff">
+			<article class="doc notfound">
+				<h1>The page cannot be found</h1>
+				<p>The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
+				<hr />
+				<p>Please try the following:</p>
+				<ul>
+					<li>Open the <a href="/">home page</a> and look for links to the information you want.</li>
+					<li>Browse <a href="/projects/">Projects</a>, <a href="/publications/">Publications</a> or <a href="/writing/">Writing</a>.</li>
+					<li>Click the Back button to try another link.</li>
+				</ul>
+				<p class="code">HTTP 404 - File not found<br />sgurgul.dev</p>
+			</article>
+		</main>
+	</div>
+</BaseLayout>

@@ -73,3 +73,41 @@ export function projectContext(project: Project): string {
 	if (project.data.competition) return project.data.competition;
 	return "Personal project";
 }
+
+export type Publication = CollectionEntry<"publications">;
+
+export async function getPublications(): Promise<Publication[]> {
+	return (await getCollection("publications")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** A project tied to a published paper shows the paper's year, not its start year. */
+export function projectYear(project: Project, publications: Publication[]): number {
+	const paper = publications.find((p) => p.data.url && p.data.url === project.data.researchPaperUrl);
+	return (paper?.data.date ?? project.data.date).getFullYear();
+}
+
+export interface ProjectSection {
+	id: "research" | "comp" | "personal";
+	title: string;
+	projects: Project[];
+}
+
+/** The three sections the list views show: all paper groups merged into one. */
+export async function getProjectSections(): Promise<ProjectSection[]> {
+	const groups = await getProjectGroups();
+	const sections: ProjectSection[] = [
+		{ id: "research", title: "Peer-reviewed research", projects: groups.filter((g) => g.kind === "paper").flatMap((g) => g.projects) },
+		{ id: "comp", title: "Hackathons & competitions", projects: groups.filter((g) => g.kind === "competition").flatMap((g) => g.projects) },
+		{ id: "personal", title: "Personal projects", projects: groups.filter((g) => g.kind === "personal").flatMap((g) => g.projects) },
+	];
+	return sections.filter((s) => s.projects.length > 0);
+}
+
+/** Pages in menu order: Back/Forward fall back to these when there's no history. */
+export const SITE_SEQUENCE = [
+	{ href: "/", label: "Home" },
+	{ href: "/projects/", label: "Projects" },
+	{ href: "/publications/", label: "Publications" },
+	{ href: "/writing/", label: "Writing" },
+	{ href: "/contact/", label: "Contact" },
+];

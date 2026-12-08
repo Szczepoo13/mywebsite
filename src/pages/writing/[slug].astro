@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+	// Posts with an externalUrl live elsewhere (Paragraph, Nextrope) and only appear in the
+	// Writing list; posts without one get a local page here.
+	const posts = (await getCollection("blog")).filter((post) => !post.data.externalUrl);
+	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} path={`/writing/${post.id}/`} current="Writing" up="/writing/">
+	<div class="client wide" id="client">
+		<main class="content" style="padding:0">
+			<article class="doc">
+				<h1 style="margin:0 0 4px;font:bold 22px/1.25 var(--read);color:var(--sel)">{post.data.title}</h1>
+				<p style="font:12px var(--ui);color:var(--ink-2)"><time datetime={post.data.date.toISOString()}>{date}</time></p>
+				<Content />
+			</article>
+		</main>
+	</div>
+</BaseLayout>

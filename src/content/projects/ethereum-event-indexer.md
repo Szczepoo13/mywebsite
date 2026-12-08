@@ -1,5 +1,6 @@
 ---
 title: "Ethereum Event Indexer"
+kind: "Data pipeline"
 description: "Fault-tolerant data pipeline that mirrors Ethereum events into Postgres and serves them over a REST API: an ingestion service that checkpoints progress, resumes after crashes, writes idempotently and waits out chain reorganisations, plus a query service with pagination and filtering."
 date: 2024-01-01
 repo: "https://github.com/Szczepoo13/Ethereum-Event-Indexer"

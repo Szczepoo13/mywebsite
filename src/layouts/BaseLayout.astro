@@ -1,144 +1,134 @@
 ---
-import { ClientRouter } from "astro:transitions";
-import Navigation from "../components/Navigation.astro";
-import Footer from "../components/Footer.astro";
-import Intro from "../components/Intro.astro";
+// Every page is one Explorer window on a desktop: title bar, menu bar (site navigation),
+// Back / Forward / Up and an Address field, the page's client area, a status bar.
+import Icons from "../components/Icons.astro";
+import { SITE_SEQUENCE } from "../lib/projects";
 import "../styles/global.css";
+
+type Step = { href: string; label: string };
 
 interface Props {
 	title: string;
 	description?: string;
-	bgPattern?: "grid" | "dots" | "diagonal";
-	/** Container width: "narrow" for reading pages, "wide" (default) for the rest. */
-	width?: "narrow" | "wide";
+	/** Path shown in the Address field, e.g. "/projects/". */
+	path: string;
+	/** Menu item to mark as current. */
+	current?: "Home" | "Projects" | "Publications" | "Writing" | "Contact";
+	/** Where "Up one level" goes; none on the home page. */
+	up?: string;
+	/** Back / Forward fall back to these when the browser has no history. */
+	prev?: Step;
+	next?: Step;
 }
 
 const {
 	title,
-	description = "Szczepan Gurgul — AI × blockchain security engineer. AI agents, distributed systems, trading infrastructure and protocol engineering.",
-	bgPattern,
-	width = "wide",
+	description = "Szczepan Gurgul, AI × blockchain security engineer: AI agents, distributed systems, trading infrastructure and protocol engineering.",
+	path,
+	current,
+	up,
 } = Astro.props;
-const bgClass = bgPattern ? `bg-${bgPattern}` : undefined;
+
+const i = SITE_SEQUENCE.findIndex((s) => s.label === current);
+const prev = Astro.props.prev ?? (i > 0 ? SITE_SEQUENCE[i - 1] : undefined);
+const next = Astro.props.next ?? (i >= 0 && i < SITE_SEQUENCE.length - 1 ? SITE_SEQUENCE[i + 1] : undefined);
+const fullTitle = current === "Home" ? "Szczepan Gurgul" : `${title} — Szczepan Gurgul`;
+const menu = SITE_SEQUENCE;
 ---
 
-<html lang="en" transition:animate="none">
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
-		<meta name="theme-color" content="#ffffff" />
-		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
-		<link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="any" />
-		<link rel="preload" as="image" href={`${import.meta.env.BASE_URL}images/beaker.webp`} />
-		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
-		<!-- Decide before first paint whether the intro plays: once per tab
-		     session, never with reduced motion. -->
+		<meta name="theme-color" content="#3a6ea5" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<title>{fullTitle}</title>
 		<script is:inline>
 			try {
-				if (
-					!sessionStorage.getItem("intro-seen") &&
-					!matchMedia("(prefers-reduced-motion: reduce)").matches
-				) {
-					document.documentElement.classList.add("intro-pending");
+				if (!sessionStorage.getItem("booted") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+					document.documentElement.classList.add("booting");
 				}
 			} catch (e) {}
 		</script>
-		<ClientRouter />
 	</head>
-	<body class="flex flex-col font-mono text-ink">
-		<a href="#main" class="skip-link btn-blue btn-3d px-3 py-1 text-sm font-semibold">Skip to content</a>
-		<div class:list={["bg-layer", bgClass]} aria-hidden="true"></div>
-		<div class="frame" aria-hidden="true"></div>
-		<Intro />
-		<Navigation />
-		<main id="main" class="w-full flex-1" style="view-transition-name: page">
-			<div
-				class:list={[
-					"mx-auto w-full px-4 py-10 sm:px-6",
-					width === "narrow" ? "max-w-4xl" : "max-w-6xl",
-				]}
-			>
-				<slot />
+	<body>
+		<Icons />
+		<a class="skip btn" href="#client">Skip to content</a>
+		<div class="app" id="app">
+			<div class="title">
+				<img src="/images/beaker-sm.webp" width="16" height="16" alt="" />
+				<span class="t">{title} — sgurgul.dev</span>
+				<span class="ctl">
+					<button class="cb" id="win-min" aria-label="Minimize window" data-tip="Minimize"><svg aria-hidden="true"><use href="#i-min"></use></svg></button>
+					<button class="cb" id="win-max" aria-label="Maximize window" data-tip="Maximize"><svg aria-hidden="true"><use href="#i-max"></use></svg></button>
+					<button class="cb x" id="win-close" aria-label="Close window" data-tip="Close"><svg aria-hidden="true"><use href="#i-x"></use></svg></button>
+				</span>
 			</div>
-		</main>
-		<Footer />
-		<div id="contact-toast" class="toast card-3d bg-surface max-w-xs px-4 py-3 text-sm" role="status" aria-live="polite">
-			<p class="font-semibold">Thanks for reaching out!</p>
-			<p class="mt-1 text-muted">Your message has been sent.</p>
+
+			<nav class="menubar" aria-label="Main">
+				{menu.map((m) => <a href={m.href} aria-current={m.label === current ? "page" : undefined}>{m.label}</a>)}
+				<a class="push" href="https://github.com/Szczepoo13" target="_blank" rel="noreferrer">GitHub</a>
+				<a href="https://ch.linkedin.com/in/szczepangurgul" target="_blank" rel="noreferrer">LinkedIn</a>
+			</nav>
+
+			<div class="toolbar">
+				<button class="tool" id="back" data-tip="Back"><svg aria-hidden="true"><use href="#i-back"></use></svg><span>Back</span></button>
+				<button class="tool" id="fwd" data-tip="Forward"><svg aria-hidden="true"><use href="#i-fwd"></use></svg><span>Forward</span></button>
+				{
+					up ? (
+						<a class="tool" id="up" href={up} data-tip="Up one level"><svg aria-hidden="true"><use href="#i-up" /></svg><span>Up</span></a>
+					) : (
+						<button class="tool" id="up" disabled><svg aria-hidden="true"><use href="#i-up" /></svg><span>Up</span></button>
+					)
+				}
+				<span class="vsep"></span>
+				<div class="address"><span>Address</span><span class="addr"><svg aria-hidden="true"><use href="#i-globe"></use></svg>https://sgurgul.dev{path}</span></div>
+			</div>
+
+			<slot />
+
+			<div class="statusbar"><span id="status">Done</span><span><svg aria-hidden="true"><use href="#i-globe"></use></svg>Internet</span></div>
 		</div>
+
+		<script type="application/json" id="seq" set:html={JSON.stringify({ prev, next })} />
+
+		<!-- First visit of a session: a progress dialog, then the window zooms open -->
+		<div class="boot" aria-hidden="true">
+			<div class="dlg" id="dlg">
+				<div class="title"><span class="t">Opening sgurgul.dev</span></div>
+				<div class="in">
+					<img src="/images/beaker.webp" width="32" height="32" alt="" />
+					<div><p>Loading Szczepan Gurgul's homepage…</p><div class="bar"><i id="barfill"></i></div></div>
+				</div>
+				<div class="foot"><button class="btn" id="skip">Skip</button></div>
+			</div>
+		</div>
+
+		<!-- Minimized: a taskbar and a Tip of the Day with investing quotes -->
+		<div class="desktop-tip" id="tipday" hidden>
+			<div class="dlg tipwin" role="dialog" aria-labelledby="tip-h">
+				<div class="title"><span class="t">Tip of the Day</span></div>
+				<div class="tipbody">
+					<div class="bulb" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3a9 9 0 0 0-5 16.5V23h10v-3.5A9 9 0 0 0 16 3z" fill="#fff36b" stroke="#6b5a00"></path><path d="M12 25h8M13 28h6" stroke="#555" stroke-width="2"></path></svg></div>
+					<div>
+						<h2 id="tip-h">Did you know…</h2>
+						<blockquote id="tip-q"></blockquote>
+						<p class="who" id="tip-who"></p>
+					</div>
+				</div>
+				<div class="foot"><button class="btn" id="tip-next">Next Tip</button><button class="btn default" id="tip-restore">Restore sgurgul.dev</button></div>
+			</div>
+		</div>
+		<div class="taskbar" id="taskbar" hidden>
+			<button class="task" id="task-btn" aria-label="Restore sgurgul.dev"><img src="/images/beaker-sm.webp" width="16" height="16" alt="" />sgurgul.dev</button>
+		</div>
+
+		<div class="tooltip" id="tip" role="tooltip"></div>
+		<slot name="extra" />
 		<script>
-			document.addEventListener("astro:page-load", () => {
-				const toast = document.getElementById("contact-toast");
-				if (!toast || !sessionStorage.getItem("contact-sent")) return;
-				sessionStorage.removeItem("contact-sent");
-				requestAnimationFrame(() => toast.classList.add("is-visible"));
-				setTimeout(() => toast.classList.remove("is-visible"), 5000);
-			});
-
-			import { morphTarget, showPreview } from "../scripts/project-preview";
-
-			// Page-to-page motion:
-			// - list/home -> project: the clicked tile or preview grows into the
-			//   project header (shared view-transition name), and back again;
-			// - project -> project: the page slides sideways (prev/next).
-			const NAME = "project-hero";
-			const root = document.documentElement;
-			const isWide = () => matchMedia("(min-width: 1024px)").matches;
-			const projectSlug = (url: URL) => {
-				const match = url.pathname.match(/\/projects\/([^/]+)\/?$/);
-				return match ? decodeURIComponent(match[1]) : undefined;
-			};
-			const clearNames = (doc: ParentNode) =>
-				doc
-					.querySelectorAll<HTMLElement>("[data-project], [data-project-link], .project-hero")
-					.forEach((el) => (el.style.viewTransitionName = ""));
-			let morphing = false;
-
-			document.addEventListener("astro:before-preparation", (event) => {
-				clearNames(document);
-				delete root.dataset.slide;
-				morphing = false;
-				const from = projectSlug(event.from);
-				const to = projectSlug(event.to);
-
-				if (from && to) {
-					const pager = event.sourceElement?.closest<HTMLElement>("[data-pager]");
-					root.dataset.slide = pager?.dataset.pager ?? (event.direction === "back" ? "prev" : "next");
-					return;
-				}
-				const target = to
-					? morphTarget(document, to, isWide())
-					: from
-						? document.querySelector<HTMLElement>(".project-hero")
-						: null;
-				if (target) {
-					target.style.viewTransitionName = NAME;
-					morphing = true;
-				}
-			});
-
-			document.addEventListener("astro:before-swap", (event) => {
-				// Root attributes are replaced on swap; carry the slide direction
-				// over and drop it once the transition is done.
-				if (root.dataset.slide) {
-					event.newDocument.documentElement.dataset.slide = root.dataset.slide;
-					event.viewTransition.finished.finally(() => delete root.dataset.slide);
-					return;
-				}
-				if (!morphing) return;
-				const from = projectSlug(event.from);
-				const to = projectSlug(event.to);
-				let target: HTMLElement | null = null;
-				if (to) {
-					target = event.newDocument.querySelector<HTMLElement>(".project-hero");
-				} else if (from) {
-					showPreview(event.newDocument, from);
-					target = morphTarget(event.newDocument, from, isWide());
-				}
-				if (target) target.style.viewTransitionName = NAME;
-			});
+			import "../scripts/win.ts";
 		</script>
 	</body>
 </html>

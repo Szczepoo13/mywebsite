@@ -1,5 +1,6 @@
 ---
 title: "Fuzz & Property-Based Testing in Java"
+kind: "Testing toolkit"
 description: "Software testing toolkit in Java and Python: specification-based and property-based tests (jqwik), coverage (JaCoCo) and mutation testing (PIT), plus blackbox and greybox mutation fuzzers written from scratch and compared with statistical tests."
 date: 2025-07-15
 repo: "https://github.com/Szczepoo13/FuzzTesting"

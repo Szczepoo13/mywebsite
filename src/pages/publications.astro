@@ -1,0 +1,72 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Panel from "../components/Panel.astro";
+import { paperSiteName } from "../lib/paper";
+import { getPublications } from "../lib/projects";
+
+const publications = await getPublications();
+const projects = await getCollection("projects");
+---
+
+<BaseLayout
+	title="Publications"
+	path="/publications/"
+	current="Publications"
+	up="/"
+	description="Peer-reviewed papers by Szczepan Gurgul: AI agents for MEV extraction on rollups (JPS Conference Proceedings) and scaling DeFi with ZK rollups (IEEE ICDLT)."
+>
+	<div class="client" id="client">
+		<aside class="webview" aria-label="About my publications">
+			<div class="stick">
+				<h1 class="sm" style="margin-top:0">Publications</h1>
+				<div class="wvline"></div>
+				<p>Two peer-reviewed research papers, presented at international conferences in Zürich (BCK24) and Mumbai (BCK25). Both published.</p>
+				<dl class="facts">
+					<dt>Group</dt><dd>Blockchain &amp; Distributed Ledger Technologies Group, University of Zürich, Zürich, Switzerland</dd>
+					<dt>Topics</dt><dd>AI agents for low-latency trading (MEV), ZK rollup scalability</dd>
+				</dl>
+			</div>
+		</aside>
+		<main class="content">
+			{
+				publications.map((p, i) => {
+					const title = p.data.title.replace("📄", "").trim();
+					const related = projects.filter((x) => x.data.researchPaperUrl && x.data.researchPaperUrl === p.data.url);
+					return (
+						<Panel id={`pub-${i}`} title={title} icon="i-doc" active={i === 0}>
+							<article class="doc paper">
+								<p class="authors">{p.data.authors}</p>
+								<h2>{title}</h2>
+								<p><i>{p.data.venue}</i>, {p.data.date.getFullYear()}.</p>
+								{p.data.description && <p>{p.data.description}</p>}
+								{p.data.highlights && (
+									<>
+										<h3>What the work involved</h3>
+										<ul>{p.data.highlights.map((h) => <li>{h}</li>)}</ul>
+									</>
+								)}
+								{related.length > 0 && (
+									<p>
+										<b>Projects from this paper: </b>
+										{related.map((x, j) => (
+											<>
+												{j > 0 && ", "}
+												<a href={`/projects/${x.id}/`}>{x.data.title}</a>
+											</>
+										))}
+									</p>
+								)}
+								{p.data.url && (
+									<div class="btns">
+										<a class="btn default" href={p.data.url} target="_blank" rel="noreferrer">Read on {paperSiteName(p.data.url)}</a>
+									</div>
+								)}
+							</article>
+						</Panel>
+					);
+				})
+			}
+		</main>
+	</div>
+</BaseLayout>

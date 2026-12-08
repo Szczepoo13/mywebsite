@@ -1,342 +1,156 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Badge from "../components/Badge.astro";
-import ProjectTile from "../components/ProjectTile.astro";
+import Panel from "../components/Panel.astro";
+import ProjectExplorer from "../components/ProjectExplorer.astro";
 import { paperSiteName } from "../lib/paper";
+import { getPublications } from "../lib/projects";
 
-const base = import.meta.env.BASE_URL;
-
-const publications = (await getCollection("publications")).sort(
-	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-
-// Flagship picks for the homepage teaser — full catalog lives on /projects/.
-// Published papers first (newest first), then the rest.
-const allProjects = await getCollection("projects");
-const featuredProjectSlugs = [
-	"mev-agents-l2-rollups",
-	"shared-liquidity-zk-rollups",
-	"substrate-mandate-hook",
-	"decentralized-sports-betting",
-];
-
-// A project tied to a published paper shows the paper's year, not the
-// year the project was started.
-const tileYear = (project: (typeof allProjects)[number]) => {
-	const paper = publications.find(
-		(publication) => publication.data.url && publication.data.url === project.data.researchPaperUrl,
-	);
-	return (paper?.data.date ?? project.data.date).getFullYear();
-};
-const featuredProjects = featuredProjectSlugs
-	.map((slug) => allProjects.find((project) => project.id === slug))
-	.filter((project) => project != null);
-
-const stackCategories = [
-	{
-		label: "AI",
-		items: ["llm agents", "multi-agent systems", "tool calling", "rag", "mcp", "llm evaluation"],
-	},
-	{
-		label: "Trading systems",
-		items: ["real-time market data", "arbitrage / mev", "monte carlo simulation", "pnl & risk"],
-	},
-	{
-		label: "Blockchain & DeFi",
-		items: ["ethereum", "smart contracts", "l1/l2 rollups", "foundry", "dex/amm", "zero-knowledge proofs"],
-	},
-	{
-		label: "Software engineering",
-		items: ["distributed systems", "tdd", "ci/cd", "rest apis", "postgres", "linux", "docker", "k8s", "aws/gcp", "grafana"],
-	},
-	{
-		label: "Languages",
-		items: ["python", "typescript", "javascript", "bash", "solidity", "rust", "c++"],
-	},
-];
+const publications = await getPublications();
 
 const experience = [
 	{
 		org: "Nextrope",
-		role: "AI × Blockchain Security Engineer",
+		where: "Remote",
 		current: true,
-		description:
-			"Building LLM agent systems that automate smart contract security audits: agent workflows with tool calling, retrieval (RAG) and MCP integrations, EVM bytecode analysis and vulnerability classification.",
+		role: "AI × Blockchain Security Engineer",
+		text: "Building LLM agent systems that automate smart contract security audits: agent workflows with tool calling, retrieval (RAG) and MCP integrations, EVM bytecode analysis and vulnerability classification.",
 	},
 	{
 		org: "University of Zürich",
-		role: "Graduate Researcher, Blockchain & Distributed Ledger Technologies Group",
-		description:
-			"Research on AI agents running a latency-sensitive trading system (MEV, the blockchain form of high-frequency arbitrage) on Ethereum rollups, and on how far ZK rollups scale under real exchange traffic. Part of my MSc; resulted in 2 published peer-reviewed papers (JPS Conference Proceedings, IEEE ICDLT).",
+		where: "Zürich, Switzerland",
+		role: "Graduate Researcher, Blockchain & DLT Group",
+		text: "Research on AI agents running a latency-sensitive trading system (MEV, the blockchain form of high-frequency arbitrage) on Ethereum rollups, and on how far ZK rollups scale under real exchange traffic. Part of my MSc; resulted in 2 published peer-reviewed papers (JPS Conference Proceedings, IEEE ICDLT).",
 	},
 	{
 		org: "Kaseya",
+		where: "Kraków, Poland",
 		role: "Software Developer",
-		description:
-			"Cloud team on a Business Continuity & Disaster Recovery product: backend and frontend features, unit tests, code review, and production incident investigation with logs and Grafana dashboards.",
+		text: "Cloud team on a Business Continuity & Disaster Recovery product: backend and frontend features, unit tests, code review, and production incident investigation with logs and Grafana dashboards.",
 	},
 	{
 		org: "TECUMEX",
+		where: "Dubai, United Arab Emirates",
 		role: "Project Engineer Internship",
-		description:
-			"Embedded and commissioning intern work on marine radar systems in Dubai before moving into distributed systems.",
+		text: "Embedded and commissioning intern work on marine radar systems in Dubai before moving into distributed systems.",
 	},
 ];
 
-type Achievement = {
-	icon: string;
-	title: string;
-	description: string;
-	link?: { href: string; label: string };
-};
-
-const achievements: Achievement[] = [
-	{
-		icon: "🎓",
-		title: "Graduated with Honors (Magna Cum Laude)",
-		description:
-			"University of Zürich, M.Sc. Informatics (2026). Graduated magna cum laude for academic excellence, with a master's thesis on AI agents for MEV extraction on rollups.",
-	},
-	{
-		icon: "🦄",
-		title: "Graduated Uniswap Hook Incubator (UHI11)",
-		description:
-			"Cohort 11 of the Uniswap Hook Incubator by Atrium Academy and the Uniswap Foundation, a protocol engineering program on production-ready Uniswap v4 hooks. Graduation project: Substrate, a risk-control layer for automated liquidity managers.",
-		link: { href: `${base}projects/substrate-mandate-hook/`, label: "see Substrate" },
-	},
-	{
-		icon: "🏆",
-		title: "BCOLN Challenge Award, Best Distributed dApp",
-		description:
-			"Winner of the BCOLN Challenge Hackathon (2024) for building a decentralized sports betting platform, competing against 10 teams across Zürich.",
-		link: { href: `${base}projects/decentralized-sports-betting/`, label: "see the project" },
-	},
+const stack = [
+	["AI", "LLM agents, multi-agent systems, tool calling, RAG, MCP, LLM evaluation"],
+	["Trading systems", "Real-time market data, arbitrage / MEV, Monte Carlo simulation, PnL and risk"],
+	["Blockchain & DeFi", "Ethereum, smart contracts, L1/L2 rollups, Foundry, DEX/AMM, zero-knowledge proofs"],
+	["Software engineering", "Distributed systems, TDD, CI/CD, REST APIs, Postgres, Linux, Docker, k8s, AWS/GCP, Grafana"],
+	["Languages", "Python, TypeScript, JavaScript, Bash, Solidity, Rust, C++"],
 ];
 ---
 
-<BaseLayout title="Szczepan Gurgul" bgPattern="grid">
-	<!-- One tile, split into panes: intro and education on top, the tech
-	     stack across the full width below. -->
-	<section class="card-3d grid gap-[2px] bg-border lg:grid-cols-[minmax(0,1fr)_22rem]" aria-labelledby="intro-title">
-		<div class="bg-surface px-6 py-8 sm:px-8 sm:py-10">
-			<h1 id="intro-title" class="text-3xl font-bold tracking-tight sm:text-4xl">Szczepan Gurgul</h1>
-			<p class="mt-2 text-base">AI × Blockchain Security Engineer</p>
-			<p class="mt-1 text-xs text-muted">ai agents / distributed systems / trading infrastructure / protocol engineering</p>
-			<p class="mt-6 max-w-[64ch] text-sm leading-relaxed">
-				Software engineer working where AI agents, distributed systems and finance meet. I build LLM
-				agent systems (tool calling, retrieval, MCP) for smart contract security, latency-sensitive
-				trading systems on Ethereum rollups, and the infrastructure under them, from research
-				prototype to production.
-			</p>
-			<ul class="proof-list mt-5 flex max-w-[64ch] flex-col gap-2 text-sm">
-				<li>
-					<strong>2 published peer-reviewed papers</strong> on AI agents for low-latency trading and
-					on ZK rollup scalability (JPS, IEEE)
-				</li>
-				<li>
-					<strong>Uniswap Hook Incubator graduate</strong>:{" "}
-					<a href={`${base}projects/substrate-mandate-hook/`} class="link-inline">Substrate</a>, a
-					risk-control layer for automated liquidity managers, live on testnet
-				</li>
-				<li>
-					<strong>M.Sc. Informatics, University of Zürich</strong>, graduation with honors (magna cum
-					laude)
-				</li>
-			</ul>
-			<div class="mt-7 flex flex-wrap gap-3 text-sm">
-				<a href={`${base}contact/`} class="btn-blue btn-3d px-4 py-2 font-semibold">Get in touch</a>
-				<a href={`${base}projects/`} class="btn-ghost btn-3d px-4 py-2 font-semibold">Browse projects</a>
-			</div>
-		</div>
-		<div class="flex flex-col justify-between gap-8 bg-surface px-6 py-8 text-sm sm:px-8 sm:py-10">
-			<div>
-				<h2 class="font-bold">Education</h2>
-				<dl class="mt-3 flex flex-col gap-3">
-					<div>
-						<dt class="font-semibold">M.Sc. Informatics</dt>
-						<dd class="text-muted">University of Zürich, Switzerland, 2026</dd>
-					</div>
-					<div>
-						<dt class="font-semibold">B.Sc. Mechatronic Engineering</dt>
-						<dd class="text-muted">AGH University of Science and Technology, Poland, 2023</dd>
-					</div>
+<BaseLayout title="Home" path="/" current="Home">
+	<div class="client" id="client">
+		<aside class="webview" aria-label="About me">
+			<div class="stick" style="position:static">
+				<div class="face"><img src="/images/beaker.webp" width="98" height="98" alt="Beaker, the site's logo" /></div>
+				<h1>Szczepan Gurgul</h1>
+				<div class="wvline"></div>
+				<p class="role">AI × Blockchain Security Engineer at Nextrope</p>
+				<p>
+					I work where AI agents, distributed systems and finance meet: LLM agent systems that automate smart contract
+					security audits, latency-sensitive trading systems on Ethereum rollups, and the infrastructure under them,
+					from research prototype to production.
+				</p>
+				<dl class="facts">
+					<dt>Papers</dt><dd>2 published, peer-reviewed (JPS 2026, IEEE 2025)</dd>
+					<dt>Incubator</dt><dd>Uniswap Hook Incubator, cohort 11, graduated with Substrate</dd>
+				</dl>
+				<div class="btns"><a class="btn default" href="/contact/">Get in touch</a><a class="btn" href="/projects/">Projects</a></div>
+
+				<h2 class="wvh">Education</h2>
+				<div class="wvline"></div>
+				<dl class="facts">
+					<dt>M.Sc. Informatics, 2026 <span class="chip gold">magna cum laude</span></dt>
+					<dd>University of Zürich, Zürich, Switzerland. Graduation with honors; master's thesis on AI agents for MEV extraction on rollups.</dd>
+					<dt>B.Sc. Mechatronic Engineering, 2023</dt>
+					<dd>AGH University of Science and Technology, Kraków, Poland</dd>
+				</dl>
+
+				<h2 class="wvh">Tech stack</h2>
+				<div class="wvline"></div>
+				<dl class="facts">
+					{stack.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
 				</dl>
 			</div>
-			<div>
-				<h2 class="font-bold">Elsewhere</h2>
-				<ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-					<li><a href="https://github.com/Szczepoo13" class="link-inline" target="_blank" rel="noreferrer">GitHub</a></li>
-					<li><a href="https://ch.linkedin.com/in/szczepangurgul" class="link-inline" target="_blank" rel="noreferrer">LinkedIn</a></li>
-					<li><a href="mailto:contact@sgurgul.dev" class="link-inline">contact@sgurgul.dev</a></li>
+		</aside>
+
+		<main class="content">
+			<Panel id="exp" title="Experience" active>
+				<ul class="jobs">
+					{
+						experience.map((job) => (
+							<li>
+								<div class="jh">
+									<b>{job.org}</b>
+									{job.current && <span class="chip">now</span>}
+									<span class="where">{job.where}</span>
+								</div>
+								<p class="jrole">{job.role}</p>
+								<p>{job.text}</p>
+							</li>
+						))
+					}
 				</ul>
-			</div>
-		</div>
-		<!-- Tech stack: full-width section, one labelled row per area. -->
-		<div class="bg-surface px-6 py-8 sm:px-8 lg:col-span-2">
-			<h2 class="text-sm font-bold">Tech stack</h2>
-			<dl class="mt-3">
-				{
-					stackCategories.map((category, i) => (
-						<div
-							class:list={[
-								"grid gap-2 py-3.5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center sm:gap-6",
-								i > 0 && "border-t border-surface-alt",
-							]}
-						>
-							<dt class="text-sm font-semibold">{category.label}</dt>
-							<dd>
-								<ul class="flex flex-wrap gap-2">
-									{category.items.map((item) => (
-										<li>
-											<Badge label={item} size="md" />
-										</li>
-									))}
-								</ul>
-							</dd>
+			</Panel>
+
+			<Panel id="pubs" title="Publications" icon="i-doc" more={{ href: "/publications/", label: "All publication details…" }}>
+				<div class="lv">
+					<table>
+						<thead><tr><th>Paper</th><th class="hide-sm">Venue</th><th>Year</th><th>Read</th></tr></thead>
+						<tbody>
+							{
+								publications.map((p) => (
+									<tr>
+										<td class="wrap">
+											<span class="name" style="align-items:flex-start">
+												<svg class="ico" aria-hidden="true"><use href="#i-doc" /></svg>
+												<span>
+													<b>{p.data.title.replace("📄", "").trim()}</b>
+													<span class="pubsum">{p.data.description}</span>
+												</span>
+											</span>
+										</td>
+										<td class="hide-sm wrap">{p.data.venue}</td>
+										<td>{p.data.date.getFullYear()}</td>
+										<td>{p.data.url && <a href={p.data.url} target="_blank" rel="noreferrer">{paperSiteName(p.data.url)}</a>}</td>
+									</tr>
+								))
+							}
+						</tbody>
+					</table>
+				</div>
+			</Panel>
+
+			<Panel id="ach" title="Selected achievements">
+				<div class="awards">
+					<div class="award">
+						<svg aria-hidden="true"><use href="#i-cap"></use></svg>
+						<div><b>Graduated with honors</b><span>Magna cum laude, M.Sc. Informatics, University of Zürich, 2026.</span></div>
+					</div>
+					<div class="award">
+						<svg aria-hidden="true"><use href="#i-cert"></use></svg>
+						<div>
+							<b>UHI11 graduate</b><span>Uniswap Hook Incubator, cohort 11, by Atrium Academy and the Uniswap Foundation. Graduation project: <a href="/projects/substrate-mandate-hook/">Substrate</a>.</span>
 						</div>
-					))
-				}
-			</dl>
-		</div>
-	</section>
-
-	<section class="mt-14" aria-labelledby="experience-title">
-		<h2 id="experience-title" class="text-xl font-bold tracking-tight">Experience</h2>
-		<ol class="mt-5 border-l-2 border-ink pl-6">
-			{
-				experience.map((job, i) => (
-					<li class:list={["timeline-item relative", i < experience.length - 1 && "pb-7"]}>
-						<span
-							class:list={[
-								"timeline-dot absolute top-1 -left-[32px] h-3.5 w-3.5 rounded-full",
-								job.current && "bg-accent-blue",
-							]}
-							aria-hidden="true"
-						/>
-						<h3 class="text-sm font-bold tracking-tight">
-							{job.role}
-							{job.current && (
-								<span class="ml-2 inline-block border-2 border-accent-blue px-1.5 text-xs font-semibold text-accent-blue">
-									now
-								</span>
-							)}
-						</h3>
-						<p class="text-sm text-muted italic">{job.org}</p>
-						<p class="mt-2 max-w-[80ch] text-sm text-muted">{job.description}</p>
-					</li>
-				))
-			}
-		</ol>
-	</section>
-
-	<section class="mt-14" aria-labelledby="publications-title">
-		<h2 id="publications-title" class="text-xl font-bold tracking-tight">Publications</h2>
-		<div class="mt-5 grid items-start gap-5 md:grid-cols-2">
-			{
-				publications.map((publication) => (
-					<article class="card-3d bg-surface px-5 py-4 text-sm">
-						<h3 class="text-base font-bold tracking-tight">
-							{publication.data.url ? (
-								<a href={publication.data.url} class="link-inline" target="_blank" rel="noreferrer">
-									{publication.data.title}
-								</a>
-							) : (
-								publication.data.title
-							)}
-						</h3>
-						<p class="mt-1 text-xs text-muted">
-							{publication.data.venue}, {publication.data.date.getFullYear()}
-						</p>
-						{publication.data.url && (
-							<a
-								href={publication.data.url}
-								class="btn-blue btn-3d mt-3 px-3 py-1 text-xs font-semibold"
-								target="_blank"
-								rel="noreferrer"
-							>
-								Read on {paperSiteName(publication.data.url)}
-							</a>
-						)}
-						{publication.data.description && (
-							<p class="mt-3 text-sm">{publication.data.description}</p>
-						)}
-						{publication.data.tags.length > 0 && (
-							<ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Tags">
-								{publication.data.tags.map((tag) => (
-									<li>
-										<Badge label={tag} />
-									</li>
-								))}
-							</ul>
-						)}
-						{publication.data.highlights && (
-							<details class="disclosure mt-4 border-t-2 border-border pt-3">
-								<summary class="flex items-center gap-2 text-xs font-semibold">
-									<span class="disclosure-icon" aria-hidden="true">+</span>
-									What the work involved
-								</summary>
-								<ul class="mt-3 list-disc space-y-2 pl-4 text-xs text-muted">
-									{publication.data.highlights.map((point) => (
-										<li>{point}</li>
-									))}
-								</ul>
-							</details>
-						)}
-					</article>
-				))
-			}
-		</div>
-	</section>
-
-	<section class="mt-14" aria-labelledby="achievements-title">
-		<h2 id="achievements-title" class="text-xl font-bold tracking-tight">Selected achievements</h2>
-		<!-- One row of three: same height, title rows and links line up. -->
-		<ul class="mt-5 grid gap-5 lg:grid-cols-3">
-			{
-				achievements.map((achievement) => (
-					<li class="card-3d flex flex-col bg-surface px-5 py-5">
-						<div class="flex items-center gap-3 lg:min-h-12">
-							<span
-								class="grid h-10 w-10 flex-none place-items-center border-2 border-ink bg-surface-alt text-lg"
-								aria-hidden="true"
-							>
-								{achievement.icon}
-							</span>
-							<h3 class="text-base font-bold tracking-tight">{achievement.title}</h3>
+					</div>
+					<div class="award">
+						<svg aria-hidden="true"><use href="#i-cup"></use></svg>
+						<div>
+							<b>BCOLN Challenge, 1st place</b><span>Best Distributed dApp, 2024, against 10 teams in Zürich. <a href="/projects/decentralized-sports-betting/">The project</a>.</span>
 						</div>
-						<p class="mt-3 text-sm text-muted">{achievement.description}</p>
-						{achievement.link && (
-							<a href={achievement.link.href} class="link-bracket mt-auto self-start pt-4 text-sm">
-								{achievement.link.label}
-							</a>
-						)}
-					</li>
-				))
-			}
-		</ul>
-	</section>
+					</div>
+				</div>
+			</Panel>
 
-	<section class="mt-14" aria-labelledby="projects-title">
-		<div class="flex items-baseline justify-between gap-4">
-			<h2 id="projects-title" class="text-xl font-bold tracking-tight">Projects</h2>
-			<a href={`${base}projects/`} class="link-bracket text-sm">all projects</a>
-		</div>
-		<div class="mt-5 grid gap-5 sm:grid-cols-2">
-			{
-				featuredProjects.map((project) => (
-					<ProjectTile
-						slug={project.id}
-						title={project.data.title}
-						description={project.data.summary ?? project.data.description}
-						repo={project.data.repo}
-						url={project.data.url}
-						award={project.data.award}
-						paperStatus={project.data.paperStatus}
-						year={tileYear(project)}
-					/>
-				))
-			}
-		</div>
-	</section>
+			<Panel id="projects" title="Projects" more={{ href: "/projects/", label: "Open the Projects folder…" }}>
+				<ProjectExplorer />
+			</Panel>
+		</main>
+	</div>
 </BaseLayout>

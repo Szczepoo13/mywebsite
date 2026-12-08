@@ -1,0 +1,40 @@
+---
+// A child window: title bar with an icon and a working minimize button, body below.
+interface Props {
+	id: string;
+	title: string;
+	icon?: string;
+	active?: boolean;
+	more?: { href: string; label: string };
+}
+
+const { id, title, icon = "i-folder", active = false, more } = Astro.props;
+---
+
+<section class:list={["panel", active && "active"]} id={id} aria-labelledby={`h-${id}`}>
+	<div class="title">
+		<svg aria-hidden="true"><use href={`#${icon}`}></use></svg>
+		<h2 class="t" id={`h-${id}`} style="margin:0;font:inherit">{title}</h2>
+		<span class="ctl"
+			><button class="cb roll-btn" aria-label={`Minimize ${title}`} aria-expanded="true" data-tip="Minimize"
+				><svg aria-hidden="true"><use href="#i-min"></use></svg></button
+			></span
+		>
+	</div>
+	<div class="roll">
+		<div>
+			<div class="body">
+				<slot />
+				{
+					more && (
+						<div class="more">
+							<a class="btn" href={more.href}>
+								{more.label}
+							</a>
+						</div>
+					)
+				}
+			</div>
+		</div>
+	</div>
+</section>

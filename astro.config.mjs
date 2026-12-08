@@ -1,15 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-import tailwindcss from '@tailwindcss/vite';
-
 // https://astro.build/config
 export default defineConfig({
   site: 'https://sgurgul.dev',
   redirects: {
     '/projects/high-tps-generator': '/projects/shared-liquidity-zk-rollups',
+    // "Blog" became "Writing".
+    '/blog': '/writing',
   },
-  vite: {
-    plugins: [tailwindcss()]
-  }
+  // Fetch a page when its link is hovered, so menu and project clicks open instantly.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 });

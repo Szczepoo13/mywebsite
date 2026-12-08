@@ -1,0 +1,82 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Panel from "../../components/Panel.astro";
+
+const posts = (await getCollection("blog")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const link = (p: (typeof posts)[number]) => p.data.externalUrl ?? `/writing/${p.id}/`;
+const from = (p: (typeof posts)[number]) => p.data.platform ?? "sgurgul.dev";
+const first = posts[0];
+---
+
+<BaseLayout
+	title="Writing"
+	path="/writing/"
+	current="Writing"
+	up="/"
+	description="Writing by Szczepan Gurgul on MEV, blockchain security, smart contracts and AI in Web3."
+>
+	<div class="client" id="client">
+		<aside class="webview" aria-label="About my writing">
+			<div class="stick">
+				<h1 class="sm" style="margin-top:0">Writing</h1>
+				<div class="wvline"></div>
+				<p>
+					Notes on blockchain protocols, distributed systems, and things I'm building or reading about, plus articles
+					I've written for Nextrope on blockchain security, smart contracts, tokenization, and AI in Web3.
+				</p>
+			</div>
+		</aside>
+		<main class="content">
+			<Panel id="posts" title="Articles" icon="i-mail" active>
+				<div class="oe">
+					<div class="lv">
+						<table>
+							<thead><tr><th>From</th><th>Subject</th><th class="hide-sm">Date</th></tr></thead>
+							<tbody>
+								{
+									posts.map((p, i) => (
+										<tr class="row" tabindex="0" data-m={`m${i}`} data-selected={i === 0 ? "" : undefined} data-status={link(p)}>
+											<td><span class="name"><svg class="ico" aria-hidden="true"><use href="#i-doc" /></svg>{from(p)}</span></td>
+											<td class="wrap">{p.data.title}</td>
+											<td class="hide-sm">{iso(p.data.date)}</td>
+										</tr>
+									))
+								}
+							</tbody>
+						</table>
+					</div>
+					<div class="msg pv" id="msg" aria-live="polite">
+						{
+							first && (
+								<>
+									<div class="hdr">
+										<b>From:</b><span>Szczepan Gurgul, on {from(first)}</span>
+										<b>Date:</b><span>{iso(first.data.date)}</span>
+										<b>Subject:</b><span><strong>{first.data.title}</strong></span>
+									</div>
+									<p>{first.data.description}</p>
+									<a class="btn default" href={link(first)} target={first.data.externalUrl ? "_blank" : undefined} rel={first.data.externalUrl ? "noreferrer" : undefined}>Read on {from(first)}</a>
+								</>
+							)
+						}
+					</div>
+				</div>
+				{
+					posts.map((p, i) => (
+						<template id={`m${i}`}>
+							<div class="hdr">
+								<b>From:</b><span>Szczepan Gurgul, on {from(p)}</span>
+								<b>Date:</b><span>{iso(p.data.date)}</span>
+								<b>Subject:</b><span><strong>{p.data.title}</strong></span>
+							</div>
+							<p>{p.data.description}</p>
+							<a class="btn default" href={link(p)} target={p.data.externalUrl ? "_blank" : undefined} rel={p.data.externalUrl ? "noreferrer" : undefined}>Read on {from(p)}</a>
+						</template>
+					))
+				}
+			</Panel>
+		</main>
+	</div>
+</BaseLayout>
