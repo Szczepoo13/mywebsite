@@ -225,32 +225,33 @@ if (form) {
 	});
 }
 
-// ---------- Window chrome: a Win98 zoom rectangle between two boxes ----------
-const zoomRect = (from: DOMRect, to: DOMRect, done: () => void) => {
-	if (reduced) return done();
-	const rect = document.createElement("div");
-	rect.className = "zoomrect";
-	document.body.append(rect);
-	const steps = 5;
-	let i = 0;
-	const tick = () => {
-		const k = ++i / steps;
-		const lerp = (a: number, b: number) => a + (b - a) * k;
-		Object.assign(rect.style, {
-			left: lerp(from.left, to.left) + "px",
-			top: lerp(from.top, to.top) + "px",
-			width: lerp(from.width, to.width) + "px",
-			height: lerp(from.height, to.height) + "px",
-		});
-		if (i < steps) window.setTimeout(tick, 34);
-		else window.setTimeout(() => (rect.remove(), done()), 40);
-	};
-	tick();
-};
-const visibleRect = (el: Element) => {
-	const r = el.getBoundingClientRect();
-	const top = Math.max(r.top, 0);
-	return new DOMRect(r.left, top, r.width, Math.max(40, Math.min(r.bottom, innerHeight) - top));
+// ---------- Window chrome: the real window shrinks into / grows out of a box ----------
+// Only transform and opacity animate, around the visible middle of the window, so the
+// content itself flies to the taskbar button (or out of the loading dialog) and back.
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+const windowAnim = (box: DOMRect, mode: "open" | "close"): Animation | null => {
+	const app = $("#app")!;
+	if (reduced) return null;
+	const r = app.getBoundingClientRect();
+	const visTop = Math.max(r.top, 0);
+	const visBottom = Math.min(r.bottom, innerHeight);
+	const cx = r.left + r.width / 2;
+	const cy = (visTop + visBottom) / 2;
+	const dx = box.left + box.width / 2 - cx;
+	const dy = box.top + box.height / 2 - cy;
+	const s = Math.max(0.04, Math.min(1, box.width / r.width));
+	app.style.transformOrigin = `${r.width / 2}px ${cy - r.top}px`;
+	const away = { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0 };
+	const home = { transform: "translate(0px, 0px) scale(1)", opacity: 1 };
+	const a = app.animate(mode === "close" ? [home, away] : [away, home], {
+		duration: mode === "close" ? 240 : 320,
+		easing: EASE_OUT,
+		fill: "both",
+	});
+	a.addEventListener("finish", () => {
+		if (mode === "open") a.cancel();
+	});
+	return a;
 };
 
 // ---------- Minimize: taskbar + Tip of the Day with investing quotes ----------
@@ -280,29 +281,39 @@ const showQuote = () => {
 	$("#tip-q")!.textContent = text;
 	$("#tip-who")!.textContent = who;
 };
+let savedScroll = 0;
+let busy = false;
 const minimize = () => {
-	if (!app.isConnected || root.classList.contains("minimized")) return;
+	if (busy || root.classList.contains("minimized")) return;
+	busy = true;
 	hideTip();
 	showQuote();
 	taskbar.hidden = false;
-	const to = $("#task-btn")!.getBoundingClientRect();
-	zoomRect(visibleRect(app), to, () => {
+	savedScroll = scrollY;
+	const done = () => {
 		root.classList.add("minimized");
+		app.inert = true;
+		app.getAnimations().forEach((a) => a.cancel());
 		tipday.hidden = false;
 		$<HTMLButtonElement>("#tip-restore")!.focus();
-	});
+		busy = false;
+	};
+	const a = windowAnim($("#task-btn")!.getBoundingClientRect(), "close");
+	a ? a.addEventListener("finish", done) : done();
 };
 const restore = () => {
-	if (!root.classList.contains("minimized")) return;
-	const from = $("#task-btn")!.getBoundingClientRect();
+	if (busy || !root.classList.contains("minimized")) return;
+	busy = true;
 	tipday.hidden = true;
 	root.classList.remove("minimized");
-	const to = visibleRect(app);
-	app.style.visibility = "hidden";
-	zoomRect(from, to, () => {
-		app.style.visibility = "";
+	app.inert = false;
+	scrollTo({ top: savedScroll, behavior: "instant" });
+	const done = () => {
 		taskbar.hidden = true;
-	});
+		busy = false;
+	};
+	const a = windowAnim($("#task-btn")!.getBoundingClientRect(), "open");
+	a ? a.addEventListener("finish", done) : done();
 };
 $("#win-min")?.addEventListener("click", minimize);
 $("#win-close")?.addEventListener("click", minimize);
@@ -337,10 +348,10 @@ if (root.classList.contains("booting")) {
 		if (done) return;
 		done = true;
 		const from = $("#dlg")!.getBoundingClientRect();
+		// The animation's first frame (tiny, transparent) applies before the next paint,
+		// so removing the class doesn't flash the full window.
 		root.classList.remove("booting");
-		const to = visibleRect(app);
-		app.style.visibility = "hidden";
-		zoomRect(from, to, () => (app.style.visibility = ""));
+		windowAnim(from, "open");
 		try {
 			sessionStorage.setItem("booted", "1");
 		} catch {}

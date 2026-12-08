@@ -243,10 +243,11 @@ a.name:visited { color: inherit; }
 @keyframes open { from { opacity: 0; transform: scale(0.96); } }
 
 /* Boot */
-html.booting .app { visibility: hidden; animation: boot-failsafe-show 0s linear 3.5s forwards; }
+/* Opacity, not visibility: a child with visibility: visible would show through. */
+html.booting .app { opacity: 0; pointer-events: none; animation: boot-failsafe-show 0s linear 3.5s forwards; }
 html.booting .boot { animation: boot-failsafe-hide 0s linear 3.5s forwards; }
 /* If the script never runs (offline, blocked, stale cache), show the page anyway. */
-@keyframes boot-failsafe-show { to { visibility: visible; } }
+@keyframes boot-failsafe-show { to { opacity: 1; pointer-events: auto; } }
 @keyframes boot-failsafe-hide { to { visibility: hidden; } }
 .boot { position: fixed; inset: 0; z-index: 95; display: none; place-items: center; background: var(--desk); }
 html.booting .boot { display: grid; }
