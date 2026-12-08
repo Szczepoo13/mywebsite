@@ -11,4 +11,7 @@ export default defineConfig({
   },
   // Fetch a page when its link is hovered, so menu and project clicks open instantly.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  // Put the CSS inside every page. A page cached from an older deploy then never points
+  // at a stylesheet that the next deploy removed (which shows the site unstyled).
+  build: { inlineStylesheets: 'always' },
 });
