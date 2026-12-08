@@ -96,19 +96,13 @@ const achievements: Achievement[] = [
 		icon: "🎓",
 		title: "Graduated with Honors (Magna Cum Laude)",
 		description:
-			"University of Zürich, M.Sc. Informatics (2026). Graduated magna cum laude for academic excellence.",
-	},
-	{
-		icon: "📄",
-		title: "2 Peer-Reviewed Research Papers",
-		description:
-			"Two peer-reviewed research papers, presented at international conferences in Zürich (BCK24) and Mumbai (BCK25). Both published: AI agents for low-latency trading (MEV extraction) on rollups in JPS Conference Proceedings, and scaling DeFi with ZK rollups at IEEE ICDLT.",
+			"University of Zürich, M.Sc. Informatics (2026). Graduated magna cum laude for academic excellence, with a master's thesis on AI agents for MEV extraction on rollups.",
 	},
 	{
 		icon: "🦄",
 		title: "Graduated Uniswap Hook Incubator (UHI11)",
 		description:
-			"Graduated from cohort 11 of the Uniswap Hook Incubator by Atrium Academy and the Uniswap Foundation, a protocol engineering program on designing, implementing and testing production-ready Uniswap v4 hooks. Graduation project: Substrate, a risk-control layer that checks every liquidity move by bots, market makers and AI agents before it executes.",
+			"Cohort 11 of the Uniswap Hook Incubator by Atrium Academy and the Uniswap Foundation, a protocol engineering program on production-ready Uniswap v4 hooks. Graduation project: Substrate, a risk-control layer for automated liquidity managers.",
 		link: { href: `${base}projects/substrate-mandate-hook/`, label: "see Substrate" },
 	},
 	{
@@ -137,6 +131,10 @@ const achievements: Achievement[] = [
 			</p>
 			<ul class="proof-list mt-5 flex max-w-[64ch] flex-col gap-2 text-sm">
 				<li>
+					<strong>Graduated with honors, magna cum laude</strong>: M.Sc. Informatics, University of
+					Zürich
+				</li>
+				<li>
 					<strong>2 published peer-reviewed papers</strong> on AI agents for low-latency trading and
 					on ZK rollup scalability (JPS, IEEE)
 				</li>
@@ -145,7 +143,6 @@ const achievements: Achievement[] = [
 					<a href={`${base}projects/substrate-mandate-hook/`} class="link-inline">Substrate</a>, a
 					risk-control layer for automated liquidity managers, live on testnet
 				</li>
-				<li><strong>M.Sc. Informatics, University of Zürich</strong>, magna cum laude</li>
 			</ul>
 			<div class="mt-7 flex flex-wrap gap-3 text-sm">
 				<a href={`${base}contact/`} class="btn-blue btn-3d px-4 py-2 font-semibold">Get in touch</a>
@@ -294,25 +291,26 @@ const achievements: Achievement[] = [
 
 	<section class="mt-14" aria-labelledby="achievements-title">
 		<h2 id="achievements-title" class="text-xl font-bold tracking-tight">Selected achievements</h2>
-		<ul class="mt-5 grid gap-5 md:grid-cols-2">
+		<!-- One row of three: same height, title rows and links line up. -->
+		<ul class="mt-5 grid gap-5 lg:grid-cols-3">
 			{
 				achievements.map((achievement) => (
-					<li class="card-3d flex gap-4 bg-surface px-5 py-4">
-						<span
-							class="grid h-10 w-10 flex-none place-items-center border-2 border-ink bg-surface-alt text-lg"
-							aria-hidden="true"
-						>
-							{achievement.icon}
-						</span>
-						<div class="min-w-0">
+					<li class="card-3d flex flex-col bg-surface px-5 py-5">
+						<div class="flex items-center gap-3 lg:min-h-12">
+							<span
+								class="grid h-10 w-10 flex-none place-items-center border-2 border-ink bg-surface-alt text-lg"
+								aria-hidden="true"
+							>
+								{achievement.icon}
+							</span>
 							<h3 class="text-base font-bold tracking-tight">{achievement.title}</h3>
-							<p class="mt-2 text-sm text-muted">{achievement.description}</p>
-							{achievement.link && (
-								<a href={achievement.link.href} class="link-bracket mt-2 text-sm">
-									{achievement.link.label}
-								</a>
-							)}
 						</div>
+						<p class="mt-3 text-sm text-muted">{achievement.description}</p>
+						{achievement.link && (
+							<a href={achievement.link.href} class="link-bracket mt-auto self-start pt-4 text-sm">
+								{achievement.link.label}
+							</a>
+						)}
 					</li>
 				))
 			}
