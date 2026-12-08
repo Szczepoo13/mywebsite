@@ -133,7 +133,11 @@ a.name:visited { color: inherit; }
 
 /* Explorer: list + Web View preview */
 .explorer { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; align-items: start; }
-.preview { position: sticky; top: 12px; padding: 14px 14px 16px; background: linear-gradient(180deg, #fff, #eef2f9); box-shadow: var(--sunken); min-height: 360px; view-transition-name: project-hero; }
+.preview { position: sticky; top: 12px; display: grid; padding: 14px 14px 16px; background: linear-gradient(180deg, #fff, #eef2f9); box-shadow: var(--sunken); view-transition-name: project-hero; }
+/* All previews share one cell, so the pane is as tall as the tallest and never resizes. */
+.pv-item { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(4px);
+	transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s linear 160ms; }
+.pv-item.on { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .pv { transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
 .pv.swap { opacity: 0; transform: translateY(4px); }
 .preview h3 { margin: 0 0 6px; font: bold 17px/1.2 var(--read); color: var(--sel); }

@@ -152,27 +152,39 @@ const allHead = `<b>All projects</b><span>${all.length} items</span>`;
 			</table>
 		</div>
 	</div>
+	<!-- Every preview is rendered, stacked in one grid cell: the pane is always as tall as the
+	     tallest one, so hovering never changes the page's height. -->
 	<div class="preview">
-		<div class="pv" id="pv">
-			<h3>{firstData.title}</h3>
-			<p class="meta">{firstData.meta}</p>
-			{firstData.img && <div class="shot"><img src={firstData.img} alt="" /></div>}
-			<p>{firstData.text}</p>
-			<div class="btns">
-				{
-					firstData.links.map(([label, href], i) => (
-						<a
-							class:list={["btn", i === 0 && "default"]}
-							href={href}
-							target={href.startsWith("http") ? "_blank" : undefined}
-							rel={href.startsWith("http") ? "noreferrer" : undefined}
-						>
-							{label}
-						</a>
-					))
-				}
-			</div>
-		</div>
+		{
+			all.map((p) => {
+				const d = data[p.id] as typeof firstData;
+				const on = p.id === first.id;
+				return (
+					<div class:list={["pv-item", on && "on"]} data-p={p.id} aria-hidden={on ? undefined : "true"}>
+						<h3>{d.title}</h3>
+						<p class="meta">{d.meta}</p>
+						{d.img && (
+							<div class="shot">
+								<img src={d.img} alt="" decoding="async" />
+							</div>
+						)}
+						<p>{d.text}</p>
+						<div class="btns">
+							{d.links.map(([label, href], i) => (
+								<a
+									class:list={["btn", i === 0 && "default"]}
+									href={href}
+									tabindex={on ? undefined : -1}
+									target={href.startsWith("http") ? "_blank" : undefined}
+									rel={href.startsWith("http") ? "noreferrer" : undefined}
+								>
+									{label}
+								</a>
+							))}
+						</div>
+					</div>
+				);
+			})
+		}
 	</div>
 </div>
-<script type="application/json" id="pv-data" set:html={JSON.stringify(data)} />

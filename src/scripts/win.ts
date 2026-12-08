@@ -3,15 +3,6 @@ const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document)
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-// ---------- Status bar shows where a link goes, like IE ----------
-const status = $("#status");
-document.addEventListener("pointerover", (e) => {
-	if (!status) return;
-	const el = (e.target as Element).closest<HTMLElement>("[data-status], a[href]");
-	status.textContent = el ? el.dataset.status || (el as HTMLAnchorElement).href : "Done";
-});
 
 // ---------- Tooltips: delay the first, instant while browsing ----------
 const tip = $("#tip")!;
@@ -78,39 +69,22 @@ $$<HTMLButtonElement>(".roll-btn").forEach((b) =>
 );
 
 // ---------- Explorer: hover or focus previews, click opens ----------
-type Preview = { title: string; meta: string; img: string | null; text: string; links: [string, string][] };
-const dataEl = $("#pv-data");
-const pv = $("#pv");
-if (dataEl && pv) {
-	const data: Record<string, Preview> = JSON.parse(dataEl.textContent || "{}");
-	const render = (k: string) => {
-		const p = data[k];
-		pv.innerHTML =
-			`<h3>${esc(p.title)}</h3><p class="meta">${esc(p.meta)}</p>` +
-			(p.img ? `<div class="shot"><img src="${p.img}" alt=""></div>` : "") +
-			`<p>${esc(p.text)}</p><div class="btns">` +
-			p.links
-				.map(([l, h], i) => `<a class="btn${i === 0 ? " default" : ""}" href="${h}"${h.startsWith("http") ? ' target="_blank" rel="noreferrer"' : ""}>${esc(l)}</a>`)
-				.join("") +
-			`</div>`;
-	};
-	let current = $(".lv tr.row[data-selected]")?.dataset.p;
+// Every preview is already on the page, stacked in one cell, so the pane never changes height:
+// selecting a row only cross-fades to its preview.
+const previews = $$(".preview .pv-item");
+if (previews.length) {
 	let t: number | undefined;
 	const rows = () => $$<HTMLTableRowElement>(".lv tr.row").filter((r) => !r.hidden);
-	const select = (row: HTMLElement, instant = false) => {
+	const select = (row: HTMLElement) => {
 		$$(".lv tr.row").forEach((r) => r.toggleAttribute("data-selected", r === row));
-		const k = row.dataset.p!;
-		if (k === current) return;
-		current = k;
-		if (instant || reduced) return render(k);
-		pv.classList.add("swap");
-		window.setTimeout(() => {
-			render(k);
-			pv.classList.remove("swap");
-		}, 110);
+		previews.forEach((it) => {
+			const on = it.dataset.p === row.dataset.p;
+			it.classList.toggle("on", on);
+			if (on) it.removeAttribute("aria-hidden");
+			else it.setAttribute("aria-hidden", "true");
+			$$<HTMLAnchorElement>("a", it).forEach((a) => (on ? a.removeAttribute("tabindex") : a.setAttribute("tabindex", "-1")));
+		});
 	};
-	// Preload preview pictures so hovering never waits on the network.
-	Object.values(data).forEach((p) => p.img && (new Image().src = p.img));
 	$$<HTMLTableRowElement>(".lv tr.row").forEach((row) => {
 		const link = $<HTMLAnchorElement>("a.name", row)!;
 		row.addEventListener("pointerenter", (e) => {
