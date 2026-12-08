@@ -111,3 +111,11 @@ export const SITE_SEQUENCE = [
 	{ href: "/writing/", label: "Writing" },
 	{ href: "/contact/", label: "Contact" },
 ];
+
+/** Link to the Projects folder of the paper a publication belongs to, e.g. /projects/?folder=paper-0. */
+export async function paperFolderHref(publicationUrl: string | undefined): Promise<string | undefined> {
+	if (!publicationUrl) return undefined;
+	const papers = (await getProjectGroups()).filter((g) => g.kind === "paper");
+	const i = papers.findIndex((g) => g.url === publicationUrl);
+	return i >= 0 ? `/projects/?folder=paper-${i}` : undefined;
+}

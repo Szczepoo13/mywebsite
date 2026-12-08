@@ -106,20 +106,29 @@ if (previews.length) {
 		});
 	});
 
-	// Folder tree (projects page) filters the list.
-	$$<HTMLButtonElement>(".tree button").forEach((b) =>
-		b.addEventListener("click", () => {
-			$$(".tree button").forEach((x) => x.setAttribute("aria-current", String(x === b)));
-			const f = b.dataset.folder!;
-			$$<HTMLTableRowElement>(".lv tbody tr").forEach((tr) => {
-				tr.hidden = f !== "all" && !(tr.dataset.groups || "").split(" ").includes(f);
-			});
-			const head = $("#folderhead");
-			if (head) head.innerHTML = b.dataset.head || "";
-			const first = rows()[0];
-			if (first) select(first);
-		}),
-	);
+	// Folder tree (projects page) filters the list; the open folder is kept in the URL
+	// (?folder=paper-0), so a link can open the Projects page on a paper's folder.
+	const openFolder = (b: HTMLButtonElement, updateUrl: boolean) => {
+		$$(".tree button").forEach((x) => x.setAttribute("aria-current", String(x === b)));
+		const f = b.dataset.folder!;
+		$$<HTMLTableRowElement>(".lv tbody tr").forEach((tr) => {
+			tr.hidden = f !== "all" && !(tr.dataset.groups || "").split(" ").includes(f);
+		});
+		const head = $("#folderhead");
+		if (head) head.innerHTML = b.dataset.head || "";
+		const first = rows()[0];
+		if (first) select(first);
+		if (updateUrl) {
+			const url = new URL(location.href);
+			if (f === "all") url.searchParams.delete("folder");
+			else url.searchParams.set("folder", f);
+			history.replaceState(history.state, "", url);
+		}
+	};
+	$$<HTMLButtonElement>(".tree button").forEach((b) => b.addEventListener("click", () => openFolder(b, true)));
+	const wanted = new URLSearchParams(location.search).get("folder");
+	const start = wanted && $<HTMLButtonElement>(`.tree button[data-folder="${CSS.escape(wanted)}"]`);
+	if (start) openFolder(start, false);
 }
 
 // ---------- Writing: Outlook Express preview ----------

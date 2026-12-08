@@ -346,3 +346,19 @@ html.minimized .app { display: none; }
 
 .doc { min-width: 0; overflow-wrap: anywhere; }
 .doc code { overflow-wrap: anywhere; }
+
+/* Small buttons inside list views */
+.btn.sm { min-width: 0; height: 21px; padding: 0 8px; font-size: 11px; }
+.btn.sm:active { padding: 1px 7px 0 9px; }
+.cellbtns { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+
+/* Hover highlight on list rows and achievement tiles */
+.lv tbody tr:not(.group):hover td { background: #eef2fb; }
+.award { transition: background-color 120ms ease; }
+.award:hover { background: #eef2fb; }
+a.award { color: inherit; text-decoration: none; }
+a.award:visited { color: inherit; }
+a.award b { color: var(--sel); }
+a.award:hover b { text-decoration: underline; }
+a.award:active { box-shadow: var(--pressed); }
+.award .open { display: block; margin-top: 6px; font: 12px/1.4 var(--ui); color: var(--link); text-decoration: underline; }

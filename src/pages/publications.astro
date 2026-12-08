@@ -3,10 +3,11 @@ import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Panel from "../components/Panel.astro";
 import { paperSiteName } from "../lib/paper";
-import { getPublications } from "../lib/projects";
+import { getPublications, paperFolderHref } from "../lib/projects";
 
 const publications = await getPublications();
 const projects = await getCollection("projects");
+const folders = await Promise.all(publications.map((p) => paperFolderHref(p.data.url)));
 ---
 
 <BaseLayout
@@ -57,11 +58,12 @@ const projects = await getCollection("projects");
 										))}
 									</p>
 								)}
-								{p.data.url && (
-									<div class="btns">
+								<div class="btns">
+									{p.data.url && (
 										<a class="btn default" href={p.data.url} target="_blank" rel="noreferrer">Read on {paperSiteName(p.data.url)}</a>
-									</div>
-								)}
+									)}
+									{folders[i] && <a class="btn" href={folders[i]}>See projects</a>}
+								</div>
 							</article>
 						</Panel>
 					);

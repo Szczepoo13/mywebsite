@@ -3,9 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Panel from "../components/Panel.astro";
 import ProjectExplorer from "../components/ProjectExplorer.astro";
 import { paperSiteName } from "../lib/paper";
-import { getPublications } from "../lib/projects";
+import { getPublications, paperFolderHref } from "../lib/projects";
 
 const publications = await getPublications();
+const folders = await Promise.all(publications.map((p) => paperFolderHref(p.data.url)));
 
 const experience = [
 	{
@@ -102,7 +103,7 @@ const stack = [
 			<Panel id="pubs" title="Publications" icon="i-doc" more={{ href: "/publications/", label: "All publication details…" }}>
 				<div class="lv">
 					<table>
-						<thead><tr><th>Paper</th><th class="hide-sm">Venue</th><th>Year</th><th>Read</th></tr></thead>
+						<thead><tr><th>Paper</th><th class="hide-sm">Venue</th><th>Year</th><th>Links</th></tr></thead>
 						<tbody>
 							{
 								publications.map((p) => (
@@ -118,7 +119,12 @@ const stack = [
 										</td>
 										<td class="hide-sm wrap">{p.data.venue}</td>
 										<td>{p.data.date.getFullYear()}</td>
-										<td>{p.data.url && <a href={p.data.url} target="_blank" rel="noreferrer">{paperSiteName(p.data.url)}</a>}</td>
+										<td>
+											<span class="cellbtns">
+												{folders[publications.indexOf(p)] && <a class="btn sm" href={folders[publications.indexOf(p)]}>See projects</a>}
+												{p.data.url && <a class="btn sm" href={p.data.url} target="_blank" rel="noreferrer">Read on {paperSiteName(p.data.url).replace(" Journals", "").replace(" Xplore", "")}</a>}
+											</span>
+										</td>
 									</tr>
 								))
 							}
@@ -133,18 +139,20 @@ const stack = [
 						<svg aria-hidden="true"><use href="#i-cap"></use></svg>
 						<div><b>Graduated with honors</b><span>Magna cum laude, M.Sc. Informatics, University of Zürich, 2026.</span></div>
 					</div>
-					<div class="award">
+					<a class="award link" href="/projects/substrate-mandate-hook/">
 						<svg aria-hidden="true"><use href="#i-cert"></use></svg>
 						<div>
-							<b>UHI11 graduate</b><span>Uniswap Hook Incubator, cohort 11, by Atrium Academy and the Uniswap Foundation. Graduation project: <a href="/projects/substrate-mandate-hook/">Substrate</a>.</span>
+							<b>UHI11 graduate</b><span>Uniswap Hook Incubator, cohort 11, by Atrium Academy and the Uniswap Foundation. Graduation project: Substrate.</span>
+							<span class="open">Open Substrate</span>
 						</div>
-					</div>
-					<div class="award">
+					</a>
+					<a class="award link" href="/projects/decentralized-sports-betting/">
 						<svg aria-hidden="true"><use href="#i-cup"></use></svg>
 						<div>
-							<b>BCOLN Challenge, 1st place</b><span>Best Distributed dApp, 2024, against 10 teams in Zürich. <a href="/projects/decentralized-sports-betting/">The project</a>.</span>
+							<b>BCOLN Challenge, 1st place</b><span>Best Distributed dApp, 2024, against 10 teams in Zürich.</span>
+							<span class="open">Open the project</span>
 						</div>
-					</div>
+					</a>
 				</div>
 			</Panel>
 
