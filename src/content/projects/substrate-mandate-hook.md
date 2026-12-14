@@ -1,12 +1,12 @@
 ---
 title: "Substrate Mandate Hook"
-description: "Risk-control layer for automated market making on Uniswap v4, refusing liquidity moves onto a manipulated price before they execute. Would have refused all 32 attack deposits of the 2024 Gamma exploit; live on Unichain Sepolia with 158 tests. The hook checks every move by a bot, market maker or AI agent against the issuer's rules. Graduation project from the Uniswap Hook Incubator (UHI11)."
+description: "Risk-control layer for automated market making on Uniswap v4, refusing liquidity moves onto a manipulated price before they execute. Would have refused all 32 attack deposits of the 2024 Gamma exploit; live on Unichain Sepolia with 158 tests. The hook checks every move by a bot, market maker or AI agent against the issuer's rules. Won 2nd place and $1,500 in the Active Management & Curation track of the UHI11 Hookathon, run by Atrium Academy and the Uniswap Foundation."
 summary: "Risk-control layer for automated market making on Uniswap v4: refuses liquidity moves onto a manipulated price before they execute. Would have stopped all 32 attack deposits of the 2024 Gamma exploit; live on testnet with 158 tests."
 date: 2026-12-03
 repo: "https://github.com/Szczepoo13/Substrate"
 url: "https://substrate.sgurgul.dev/"
-competition: "Uniswap Hook Incubator, cohort 11 (UHI11), Atrium Academy × Uniswap Foundation"
-award: "UHI11 graduate"
+competition: "UHI11 Hookathon, Uniswap Hook Incubator cohort 11 (Atrium Academy × Uniswap Foundation)"
+award: "2nd place"
 tags: ["solidity", "foundry", "uniswap v4", "reactive network", "chainlink", "typescript", "claude agents"]
 order: 1
 ---
@@ -21,9 +21,9 @@ onto a price an attacker pushed one block earlier. Substrate is a Uniswap v4 hoo
 liquidity move against the issuer's rules (the **mandate**) and refuses the bad ones before they
 execute. Swaps are never blocked, and the owner can always withdraw.
 
-My graduation project from the Uniswap Hook Incubator, cohort 11 (UHI11), run by Atrium Academy
-and the Uniswap Foundation, in the Active Management & Curation track. Code written between
-10 November and 2 December 2026.
+**2nd place and a $1,500 prize at the UHI11 Hookathon**, in the Active Management & Curation track.
+It's my graduation project from the Uniswap Hook Incubator, cohort 11 (UHI11), run by Atrium Academy
+and the Uniswap Foundation. Code written between 10 November and 2 December 2026.
 
 **Try it, no install:** the [dashboard and playground](https://substrate.sgurgul.dev/?view=play)
 runs the real compiled contracts in your browser. Code and docs:
