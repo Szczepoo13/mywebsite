@@ -21,7 +21,8 @@ onto a price an attacker pushed one block earlier. Substrate is a Uniswap v4 hoo
 liquidity move against the issuer's rules (the **mandate**) and refuses the bad ones before they
 execute. Swaps are never blocked, and the owner can always withdraw.
 
-**2nd place and a $1,500 prize at the UHI11 Hookathon**, in the Active Management & Curation track.
+**2nd place and a $1,500 prize at the UHI11 Hookathon**, in the Active Management & Curation track:
+a top-3 prize among the 119 projects shipped in the cohort, alumni included.
 It's my graduation project from the Uniswap Hook Incubator, cohort 11 (UHI11), run by Atrium Academy
 and the Uniswap Foundation. Code written between 10 November and 2 December 2026.
 
