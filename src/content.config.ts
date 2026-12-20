@@ -46,6 +46,8 @@ const projects = defineCollection({
 		award: z.string().optional(),
 		// Short label for the Kind column when there's no paper or award chip.
 		kind: z.string().optional(),
+		// Id of the project this one is a part of: listed as its subfolder, right below it.
+		parent: z.string().optional(),
 		// Overrides date-based sorting within a project's group/box on the
 		// projects index. Lower numbers come first; unset projects keep their
 		// date-sorted position after any ordered ones.

@@ -122,6 +122,10 @@ a.name:visited { color: inherit; }
 .lv tr.row[data-selected] .name { background: var(--sel); color: #fff; outline: 1px dotted #ff0; outline-offset: -1px; }
 .lv tr.row[data-selected] td { background: #e8edf7; }
 .lv tr.row:hover td { background: #eef2fb; }
+/* A project that belongs to the one above it: indented, joined by a dotted tree line. */
+.lv td.child { position: relative; }
+.lv td.child .name { margin-left: 22px; }
+.lv td.child::before { content: ""; position: absolute; left: 16px; top: -4px; width: 11px; height: calc(50% + 4px); border: 1px dotted #808080; border-width: 0 0 1px 1px; pointer-events: none; }
 .lv .ico { width: 16px; height: 16px; flex: none; }
 .lv .sub { color: var(--ink-2); }
 .lv tr.group td { padding: 10px 6px 3px; font: bold 12px/1.2 var(--ui); color: var(--sel); white-space: normal; }

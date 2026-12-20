@@ -1,6 +1,7 @@
 ---
 title: "AI Orchestration Framework"
 kind: "Part of the JPS paper"
+parent: "mev-agents-l2-rollups"
 description: "Multi-agent LLM system that tunes a research trading engine without touching its code: one ElizaOS agent changes strategy parameters through a bounded, authenticated policy API, another gathers market intelligence from CoinMarketCap, Zapper and DeFiLlama. The agent layer of the published MEV paper."
 date: 2026-07-15
 repo: "https://github.com/Szczepoo13/AI-Orchestration-Framework"

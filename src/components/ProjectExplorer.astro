@@ -127,7 +127,7 @@ const allHead = `<b>All projects</b><span>${all.length} items</span>`;
 										data-groups={`${s.id}${p.data.researchPaper ? ` paper-${paperIndex(p)}` : ""}`}
 										data-selected={p.id === first.id ? "" : undefined}
 									>
-										<td>
+										<td class:list={[p.data.parent && "child"]}>
 											<a class="name" href={`/projects/${p.id}/`}>
 												<svg class="ico" aria-hidden="true"><use href="#i-folder" /></svg>
 												{p.data.title}
