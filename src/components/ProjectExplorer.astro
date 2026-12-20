@@ -24,15 +24,14 @@ const publications = await getPublications();
 const paperGroups = groups.filter((g) => g.kind === "paper");
 const all = sections.flatMap((s) => s.projects);
 
-// The first image in each write-up doubles as the preview picture, unless the project names one.
+// The first image in each write-up doubles as the preview picture.
 const images = import.meta.glob<{ default: ImageMetadata }>("../content/projects/*.{png,jpg,jpeg,webp}", { eager: true });
 const previewImg = async (p: Project) => {
 	const match = p.body?.match(/!\[([^\]]*)\]\((?:\.\/)?([^)\s]+)\)/);
-	const pic = p.data.preview ?? (match && { src: match[2], alt: match[1] });
-	const mod = pic && images[`../content/projects/${pic.src}`];
+	const mod = match && images[`../content/projects/${match[2]}`];
 	if (!mod) return null;
 	const img = await getImage({ src: mod.default, width: 720, format: "webp" });
-	return { src: img.src, alt: pic.alt };
+	return { src: img.src, alt: match[1] };
 };
 
 const paperIndex = (p: Project) => paperGroups.findIndex((g) => g.title === p.data.researchPaper);

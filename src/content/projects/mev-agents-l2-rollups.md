@@ -9,9 +9,6 @@ researchPaper: "Design and Evaluation of AI Agents for MEV Extraction on Rollups
 paperStatus: "published"
 researchPaperUrl: "https://journals.jps.jp/doi/abs/10.7566/JPSCP.47.014003"
 order: 1
-preview:
-  src: "mev-median-ev.png"
-  alt: "Median expected value per simulated arbitrage trade: about $45 on Base, $0.65 on Arbitrum, $0.18 on Optimism"
 inShort:
   - lead: "Arbitrage between exchanges is the strategy that works."
     text: "In simulation the median trade is worth about $45 on Base, $0.65 on Arbitrum and $0.18 on Optimism, after gas and slippage."
