@@ -167,7 +167,7 @@ document.addEventListener("click", (e) => {
 	const zoom = $("#zoom");
 	if (img && zoom) {
 		e.preventDefault();
-		$<HTMLImageElement>("#zoom-img")!.src = img.currentSrc || img.src;
+		$<HTMLImageElement>("#zoom-img")!.src = img.src;
 		$<HTMLImageElement>("#zoom-img")!.alt = img.alt;
 		$("#zoom-title")!.textContent = img.alt ? img.alt.slice(0, 90) : "Image preview";
 		openModal(zoom);

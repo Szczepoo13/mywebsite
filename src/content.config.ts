@@ -48,6 +48,10 @@ const projects = defineCollection({
 		kind: z.string().optional(),
 		// Id of the project this one is a part of: listed as its subfolder, right below it.
 		parent: z.string().optional(),
+		// Key results in a box above the write-up, for readers who stop there.
+		inShort: z.array(z.object({ lead: z.string(), text: z.string() })).optional(),
+		// Picture for the preview pane, when the write-up's first image is unreadable that small.
+		preview: z.object({ src: z.string(), alt: z.string() }).optional(),
 		// Overrides date-based sorting within a project's group/box on the
 		// projects index. Lower numbers come first; unset projects keep their
 		// date-sorted position after any ordered ones.

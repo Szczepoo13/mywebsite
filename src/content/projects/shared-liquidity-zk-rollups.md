@@ -8,6 +8,13 @@ tags: ["python","solidity","rust","zero-knowledge","docker","grafana"]
 researchPaper: "Scaling DeFi with ZK Rollups"
 paperStatus: "published"
 researchPaperUrl: "https://ieeexplore.ieee.org/abstract/document/11466501"
+inShort:
+  - lead: "71 exchange swaps per second."
+    text: "The rollup handled 1,000 real Uniswap swaps in 14 seconds, over 3x the throughput of Ethereum L1 (roughly 15–23 TPS)."
+  - lead: "Fast to confirm, slow to become final."
+    text: "The median swap was confirmed in about 2.5 seconds, but the proof that makes it irreversible took 10–20 minutes to reach Ethereum."
+  - lead: "The sequencer is the weak point."
+    text: "With more than 5 load generators running in parallel it became unstable and stopped producing blocks."
 ---
 
 ## Overview

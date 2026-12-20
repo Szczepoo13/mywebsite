@@ -23,7 +23,8 @@ const d = project.data;
 
 <BaseLayout
 	title={d.title}
-	description={d.description}
+	description={d.summary ?? d.description}
+	card={project.id}
 	path={`/projects/${project.id}/`}
 	current="Projects"
 	up="/projects/"
@@ -51,7 +52,17 @@ const d = project.data;
 			</div>
 		</aside>
 		<main class="content" style="padding:0">
-			<article class="doc"><Content /></article>
+			<article class="doc">
+				{
+					d.inShort && (
+						<section class="inshort" aria-labelledby="in-short">
+							<h2 id="in-short">In short</h2>
+							<ul>{d.inShort.map((r) => (<li><b>{r.lead}</b> {r.text}</li>))}</ul>
+						</section>
+					)
+				}
+				<Content />
+			</article>
 			<nav class="pager" aria-label="More projects">
 				{prev ? (<a href={`/projects/${prev.id}/`} rel="prev"><small>◀ Previous project</small><b>{prev.data.title}</b></a>) : <span></span>}
 				{next && (<a class="next" href={`/projects/${next.id}/`} rel="next"><small>Next project ▶</small><b>{next.data.title}</b></a>)}
