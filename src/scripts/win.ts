@@ -168,6 +168,7 @@ document.addEventListener("click", (e) => {
 	if (img && zoom) {
 		e.preventDefault();
 		$<HTMLImageElement>("#zoom-img")!.src = img.currentSrc || img.src;
+		$<HTMLImageElement>("#zoom-img")!.alt = img.alt;
 		$("#zoom-title")!.textContent = img.alt ? img.alt.slice(0, 90) : "Image preview";
 		openModal(zoom);
 		return;
@@ -340,7 +341,7 @@ try {
 	if (sessionStorage.getItem("maximized") && maxBtn) maxBtn.click();
 } catch {}
 
-// ---------- Boot: once per session, a progress dialog, then the window zooms open ----------
+// ---------- Boot: first visit only, a progress dialog, then the window zooms open ----------
 if (root.classList.contains("booting")) {
 	const fill = $("#barfill")!;
 	let done = false;
@@ -353,7 +354,7 @@ if (root.classList.contains("booting")) {
 		root.classList.remove("booting");
 		windowAnim(from, "open");
 		try {
-			sessionStorage.setItem("booted", "1");
+			localStorage.setItem("booted", "1");
 		} catch {}
 	};
 	$("#skip")!.addEventListener("click", finish);

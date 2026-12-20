@@ -26,12 +26,12 @@ const all = sections.flatMap((s) => s.projects);
 
 // The first image in each write-up doubles as the preview picture.
 const images = import.meta.glob<{ default: ImageMetadata }>("../content/projects/*.{png,jpg,jpeg,webp}", { eager: true });
-const previewSrc = async (p: Project) => {
-	const match = p.body?.match(/!\[[^\]]*\]\((?:\.\/)?([^)\s]+)\)/);
-	const mod = match && images[`../content/projects/${match[1]}`];
+const previewImg = async (p: Project) => {
+	const match = p.body?.match(/!\[([^\]]*)\]\((?:\.\/)?([^)\s]+)\)/);
+	const mod = match && images[`../content/projects/${match[2]}`];
 	if (!mod) return null;
 	const img = await getImage({ src: mod.default, width: 720, format: "webp" });
-	return img.src;
+	return { src: img.src, alt: match[1] };
 };
 
 const paperIndex = (p: Project) => paperGroups.findIndex((g) => g.title === p.data.researchPaper);
@@ -44,13 +44,13 @@ for (const p of all) {
 	data[p.id] = {
 		title: p.data.title,
 		meta: `${projectContext(p)} · ${projectYear(p, publications)}`,
-		img: await previewSrc(p),
+		img: await previewImg(p),
 		text: p.data.summary ?? p.data.description,
 		links,
 	};
 }
 const first = all[0];
-const firstData = data[first.id] as { title: string; meta: string; img: string | null; text: string; links: [string, string][] };
+const firstData = data[first.id] as { title: string; meta: string; img: { src: string; alt: string } | null; text: string; links: [string, string][] };
 
 const head = (html: string) => html;
 const allHead = `<b>All projects</b><span>${all.length} items</span>`;
@@ -134,7 +134,7 @@ const allHead = `<b>All projects</b><span>${all.length} items</span>`;
 											</a>
 										</td>
 										<td class="hide-sm">
-											{p.data.paperStatus === "published" ? (
+											{p.data.paperStatus === "published" && !p.data.kind ? (
 												<span class="chip">Published paper</span>
 											) : p.data.award ? (
 												<span class="chip gold">{p.data.award}</span>
@@ -165,7 +165,7 @@ const allHead = `<b>All projects</b><span>${all.length} items</span>`;
 						<p class="meta">{d.meta}</p>
 						{d.img && (
 							<div class="shot">
-								<img src={d.img} alt="" decoding="async" />
+								<img src={d.img.src} alt={d.img.alt} decoding="async" />
 							</div>
 						)}
 						<p>{d.text}</p>

@@ -47,7 +47,7 @@ const menu = SITE_SEQUENCE;
 		<title>{fullTitle}</title>
 		<script is:inline>
 			try {
-				if (!sessionStorage.getItem("booted") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+				if (!localStorage.getItem("booted") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
 					document.documentElement.classList.add("booting");
 				}
 			} catch (e) {}
@@ -114,8 +114,8 @@ const menu = SITE_SEQUENCE;
 					<div class="bulb" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3a9 9 0 0 0-5 16.5V23h10v-3.5A9 9 0 0 0 16 3z" fill="#fff36b" stroke="#6b5a00"></path><path d="M12 25h8M13 28h6" stroke="#555" stroke-width="2"></path></svg></div>
 					<div>
 						<h2 id="tip-h">Did you know…</h2>
-						<blockquote id="tip-q"></blockquote>
-						<p class="who" id="tip-who"></p>
+						<blockquote id="tip-q">Price is what you pay. Value is what you get.</blockquote>
+						<p class="who" id="tip-who">Warren Buffett</p>
 					</div>
 				</div>
 				<div class="foot"><button class="btn" id="tip-next">Next Tip</button><button class="btn default" id="tip-restore">Restore sgurgul.dev</button></div>

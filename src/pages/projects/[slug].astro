@@ -37,7 +37,7 @@ const d = project.data;
 				<h1 class="sm">{d.title}</h1>
 				<div class="wvline"></div>
 				<p class="chips">
-					{d.paperStatus === "published" && <span class="chip">Published paper</span>}
+					{d.paperStatus === "published" && <span class="chip">{d.kind ?? "Published paper"}</span>}
 					{d.award && <span class="chip gold">{d.award}</span>}
 					<span class="yr">{projectYear(project, publications)}</span>
 				</p>
