@@ -277,7 +277,7 @@ html.booting .boot { display: grid; }
 	.client { grid-template-columns: minmax(0, 1fr); }
 	.webview { border-right: 0; border-bottom: 1px solid #cfd6e4; }
 	.webview .stick { position: static; }
-	.explorer, .three { grid-template-columns: 1fr; }
+	.explorer, .three { grid-template-columns: minmax(0, 1fr); }
 	.preview { display: none; }
 	.awards { grid-template-columns: 1fr; }
 	.tool span { display: none; }

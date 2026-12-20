@@ -4,5 +4,5 @@ description: "Can AI replace smart contract auditors? Discover where AI excels a
 date: 2026-06-02
 source: "nextrope"
 platform: "Nextrope"
-externalUrl: "https://nextrope.com/pl/can-ai-replace-traditional-smart-contract-audits-pl"
+externalUrl: "https://nextrope.com/can-ai-replace-traditional-smart-contract-audits"
 ---

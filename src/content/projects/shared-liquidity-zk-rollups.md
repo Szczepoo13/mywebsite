@@ -44,7 +44,7 @@ that reflects that.
   upstream (see [discussion #740](https://github.com/zkSync-Community-Hub/zksync-developers/discussions/740)),
   later shipped as `suppressedErrors` support.
 - Built the load generator in Python: 50 accounts derived from one mnemonic, each pre-approved on the pool and firing 20
-  swaps apiece via `swapExactTokensForTokens`, for 1,000 transactions per run.
+  swaps apiece via `swapExactTokensForTokens`, for 1,000 transactions in the full run (200 per generator instance).
 - Ran up to 5 generator instances in parallel, each bound to a distinct IP (via `iptables`) to
   emulate distributed traffic and avoid a single RPC endpoint becoming the bottleneck, talking to
   the node over a WebSocket (port 3051) instead of HTTP to cut round-trip overhead:
@@ -93,9 +93,8 @@ that reflects that.
 
 <p class="-mt-4 text-center text-xs text-muted">Peak TPS is achieved with a single generator instance; throughput dips as sequencer load increases from parallel instances, then recovers by 5.</p>
 
-- Peak sustained throughput was **71.43 TPS** with 5 parallel generators (1,000 swaps in 14s),
-  against roughly 15–23 TPS on Ethereum L1 for comparable transactions (3–4x higher), with peaks of
-  98.4 TPS mid-run.
+- With 5 parallel generators (1,000 swaps in 14s), throughput peaked at 98.4 TPS and settled at
+  **71.43 TPS**, over 3x higher than Ethereum L1 (roughly 15–23 TPS).
 - Throughput didn't scale linearly with generator count: 1–2 instances actually hit 200 TPS, but
   3–5 instances saw throughput drop to 61–86 TPS before recovering to 71 at 5, and pushing past 5
   instances made the sequencer unstable enough to fail block production outright, a clear single
@@ -141,8 +140,8 @@ paper flags explicitly:
 ## Outcome
 
 A working, reproducible benchmark of a real ZK rollup + AMM stack rather than a synthetic
-transfer-only number: 72 TPS sustained on gas-intensive swaps, sub-2.5s soft finality, and a
+transfer-only number: 71 TPS on gas-intensive swaps, median soft finality of about 2.5s, and a
 concrete demonstration that the sequencer is the practical bottleneck (fragile past 5 concurrent
 generators), the core empirical basis for our paper, ["Scaling DeFi with ZK Rollups"](https://ieeexplore.ieee.org/abstract/document/11466501),
-presented at BCK25 conference in Zurich, Switzerland and published in IEEE ICDLT 2025. Code and the Uniswap modifications are public in the
+presented at the BCK24 conference in Zürich, Switzerland and published in IEEE ICDLT 2025. Code and the Uniswap modifications are public in the
 [repo](https://github.com/Szczepoo13/zkSync-TPS-Benchmark) for reproduction.

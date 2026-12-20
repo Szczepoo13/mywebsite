@@ -1,7 +1,7 @@
 ---
 title: "AI Orchestration Framework"
 kind: "Part of the JPS paper"
-description: "Multi-agent LLM system that supervises a live trading engine without touching its code: one ElizaOS agent changes strategy parameters through a bounded, authenticated policy API, another gathers market intelligence from CoinMarketCap, Zapper and DeFiLlama. The agent layer of the published MEV paper."
+description: "Multi-agent LLM system that tunes a research trading engine without touching its code: one ElizaOS agent changes strategy parameters through a bounded, authenticated policy API, another gathers market intelligence from CoinMarketCap, Zapper and DeFiLlama. The agent layer of the published MEV paper."
 date: 2026-07-15
 repo: "https://github.com/Szczepoo13/AI-Orchestration-Framework"
 tags: ["typescript", "elizaos", "postgresql",  "ai agents orchestration", "docker"]
@@ -13,8 +13,8 @@ order: 2
 
 ## Overview
 
-The AI agent layer for the MEV research system (an automated trading engine on Ethereum
-rollups): two ElizaOS agents, Eliza and Dexter, plus a custom-built plugin that lets Eliza safely read and write the
+The AI agent layer for the MEV research system (a research trading engine on Ethereum
+rollups, with simulated execution): two ElizaOS agents, Eliza and Dexter, plus a custom-built plugin that lets Eliza safely read and write the
 sibling MEV bot's runtime config over HTTP, instead of touching its code or
 execution path directly.
 
@@ -98,5 +98,4 @@ natural-language control over the sibling MEV bot's `policy.json`, plus a
 scheduler for autonomous parameter rotation, all isolated from the bot's
 execution path behind an authenticated Policy API. Part of the same research
 system as [AI Agents for MEV Extraction on Rollups](/projects/mev-agents-l2-rollups/),
-whose page covers how these parameter rotations measurably affected expected
-MEV value.
+whose page covers how little these parameter changes moved expected profit.

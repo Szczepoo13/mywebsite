@@ -1,7 +1,7 @@
 ---
 title: "AI Agents for MEV Extraction on Rollups"
-description: "Automated trading system for Ethereum rollups, run by AI agents. MEV here means high-frequency arbitrage on a low-latency venue: real-time market data over WebSockets from live mainnet pools, a profitability and risk engine (closed-form AMM pricing plus Monte Carlo simulation of transaction ordering), and LLM agents that tune strategy parameters through a guarded policy API. Published in JPS Conference Proceedings; presented at BCK25, Mumbai."
-summary: "Automated trading system on Ethereum rollups, run by AI agents: MEV as high-frequency arbitrage on a low-latency venue, with real-time market data, Monte Carlo risk models and LLM agents tuning the strategy. Published in JPS Conference Proceedings."
+description: "Research system for MEV on Ethereum rollups, the blockchain relative of latency arbitrage. It streams live data from mainnet pools over WebSockets, prices three strategies with AMM models, and simulates their execution with Monte Carlo, while LLM agents tune the parameters through a guarded policy API. Published in JPS Conference Proceedings; presented at BCK25, Mumbai."
+summary: "Research system that scans live exchange pools on Ethereum rollups, prices three MEV strategies and simulates their execution, with LLM agents tuning the parameters within fixed limits. Published in JPS Conference Proceedings."
 date: 2026-04-01
 repo: "https://github.com/Szczepoo13/AI-Agents-for-MEV-on-Rollups"
 tags: ["typescript", "python", "ethers.js", "django", "ai agents orchestration", "docker"]
@@ -202,12 +202,13 @@ one transaction that reverts cleanly if it fails):
 ![Sandwich attack EV in bps of notional, ECDF per chain](sandwich-ecdf-bps.png)
 <p class="-mt-4 text-center text-xs text-muted">Arbitrum's median sits around 8 bps of notional with a wide spread; Base is close to flat; Optimism's distribution is the tightest and most skewed positive. These numbers are an upper bound: the simulator assumes a neutral sequencer with no pattern-based filtering and no competing searchers, both of which a real mainnet sequencer could apply against exactly this kind of transaction pattern.</p>
 
-**AI agent parameter rotations barely move EV instantly, but compound over time.**
-Each single rotation (Eliza or the rule-based rotator nudging a gas tip, a copy count,
-or the sandwich back-delay) sits close to zero effect on the very next measurement:
+**AI agent parameter changes barely moved profit.** A single change (Eliza or the
+rule-based rotator nudging a gas tip, a copy count, or the sandwich back-delay) had close
+to zero effect on the very next measurement. Over the following minutes there was a small
+upward drift, at most about 0.02 bps:
 
 ![Event-time response of parameter rotations at 1, 2, and 5 minute cadences, profit change per dollar traded](ai-rotation-event-time.png)
-<p class="-mt-4 text-center text-xs text-muted">Tracking the same rotation forward in time instead of just the instant after it: a 5-minute cadence delivers the largest per-rotation lift for both strategies, while 2-minute rotations dip negative before recovering. Single tweaks look like noise; the cumulative drift over minutes is where the signal is.</p>
+<p class="-mt-4 text-center text-xs text-muted">Tracking the same rotation forward in time instead of just the instant after it: a 5-minute cadence shows the largest drift for both strategies, while 2-minute rotations dip negative before recovering. The scale is tiny: 0.02 bps is about $0.20 per $100,000 traded.</p>
 
 - The practical read: an LLM-driven agent is a poor fit for anything latency-critical
   (block times of a few hundred milliseconds to a couple of seconds leave no room for
@@ -250,11 +251,11 @@ or the sandwich back-delay) sits close to zero effect on the very next measureme
 
 ## Outcome
 
-A working, three-layer MEV research system that ran live against real mainnet
-liquidity for three rollups, an EV-positive result for cross-DEX arbitrage, thin
+A working, three-layer MEV research system that ran on live mainnet data from three
+rollups with simulated execution, an EV-positive result for cross-DEX arbitrage, thin
 break-even economics for sequencer spamming, modest positive EV for sandwich attacks,
-and an AI agent swarm that safely tunes the whole thing through an authenticated
-policy API with a measurable, if slow-compounding, positive effect on profitability.
+and an AI agent swarm that tunes the whole thing through an authenticated policy API.
+The agents' effect on profit was close to zero; what they add is safe, bounded control.
 Presented at BCK25, Mumbai, and the empirical basis for the master's thesis "Design
 and Evaluation of AI Agents for MEV Extraction on Rollups."
 
